@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -73,6 +74,7 @@ class OpenSslMlKemInteropTest {
      * OpenSSL generates the key pair and decapsulates; the JDK encapsulates with OpenSSL's public
      * key.
      */
+    @DisplayName("ML-KEM: the JDK encapsulates, OpenSSL decapsulates")
     @Test
     void jdkEncapsulates_openSslDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -97,6 +99,7 @@ class OpenSslMlKemInteropTest {
      * The JDK generates the key pair and decapsulates; OpenSSL encapsulates with the JDK's public
      * key.
      */
+    @DisplayName("ML-KEM: OpenSSL encapsulates, the JDK decapsulates")
     @Test
     void openSslEncapsulates_jdkDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -115,6 +118,7 @@ class OpenSslMlKemInteropTest {
      * Private keys cross over too: OpenSSL decapsulates with a JDK-generated PKCS #8 key, the JDK
      * decapsulates with an OpenSSL-generated one.
      */
+    @DisplayName("ML-KEM: private keys cross over between the JDK and OpenSSL")
     @Test
     void privateKeysCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given

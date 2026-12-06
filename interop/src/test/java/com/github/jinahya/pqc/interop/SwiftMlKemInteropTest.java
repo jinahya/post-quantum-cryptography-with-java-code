@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -103,6 +104,7 @@ class SwiftMlKemInteropTest {
      * CryptoKit generates the key pair and decapsulates; the JDK encapsulates with CryptoKit's
      * public key.
      */
+    @DisplayName("ML-KEM: the JDK encapsulates, CryptoKit decapsulates")
     @Test
     void jdkEncapsulates_swiftDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -123,6 +125,7 @@ class SwiftMlKemInteropTest {
      * The JDK generates the key pair and decapsulates; CryptoKit encapsulates with the JDK's public
      * key.
      */
+    @DisplayName("ML-KEM: CryptoKit encapsulates, the JDK decapsulates")
     @Test
     void swiftEncapsulates_jdkDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -141,6 +144,7 @@ class SwiftMlKemInteropTest {
      * Seeds cross over too: CryptoKit decapsulates with the JDK's seed, the JDK decapsulates with
      * CryptoKit's. The JDK writes its ML-KEM private keys in the seed-only PKCS #8 form.
      */
+    @DisplayName("ML-KEM: seeds cross over between the JDK and CryptoKit")
     @Test
     void seedsCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given

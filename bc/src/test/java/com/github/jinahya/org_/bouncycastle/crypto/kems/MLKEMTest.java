@@ -36,9 +36,10 @@ class MLKEMTest {
             "ML-KEM-768,  1184, 1088",
             "ML-KEM-1024, 1568, 1568"
     })
+    @DisplayName("ML-KEM: encapsulate and decapsulate (FIPS 203 Table 3 sizes)")
     @ParameterizedTest
     // Table 3. Sizes (in bytes) of keys and ciphertexts of ML-KEM
-    @FIPS203("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=48")
+    @FIPS_203("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=48")
     void ML_KEM(final String parameterSet, final int encapsulationKeyLength,
                 final int ciphertextLength) {
         // ----------------------------------------------------------------------------------- given
@@ -67,9 +68,10 @@ class MLKEMTest {
      * A changed ciphertext doesn't fail; the decapsulation returns a different secret (implicit
      * rejection).
      */
+    @DisplayName("ML-KEM-1024: a changed ciphertext gives a different secret")
     @Test
-    @FIPS203
-    @CNSA20
+    @FIPS_203
+    @CNSA_20
     void ML_KEM_1024_implicitRejection() {
         // ----------------------------------------------------------------------------------- given
         final var random = new SecureRandom();

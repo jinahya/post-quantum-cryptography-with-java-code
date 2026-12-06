@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -72,6 +73,7 @@ class OpenSslMlDsaInteropTest {
     /**
      * OpenSSL generates the key and signs; the JDK verifies.
      */
+    @DisplayName("ML-DSA: OpenSSL signs, the JDK verifies")
     @Test
     void openSslSigns_jdkVerifies(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -96,6 +98,7 @@ class OpenSslMlDsaInteropTest {
     /**
      * The JDK generates the key and signs; OpenSSL verifies.
      */
+    @DisplayName("ML-DSA: the JDK signs, OpenSSL verifies")
     @Test
     void jdkSigns_openSslVerifies(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -118,6 +121,7 @@ class OpenSslMlDsaInteropTest {
      * Private keys cross over too: OpenSSL signs with a JDK-generated PKCS #8 key, the JDK signs
      * with an OpenSSL-generated one.
      */
+    @DisplayName("ML-DSA: private keys cross over between the JDK and OpenSSL")
     @Test
     void privateKeysCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given

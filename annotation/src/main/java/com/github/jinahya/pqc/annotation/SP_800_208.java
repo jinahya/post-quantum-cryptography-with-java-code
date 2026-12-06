@@ -7,17 +7,15 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks an element that is an algorithm, or a parameter set, of NSA's Commercial National Security
- * Algorithm Suite 2.0 (CNSA 2.0).
+ * Marks an element that follows NIST SP 800-208, Recommendation for Stateful Hash-Based Signature
+ * Schemes (LMS/HSS, XMSS/XMSS^MT).
  *
- * @see <a
- * href="https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF">
- * Announcing the Commercial National Security Algorithm Suite 2.0</a>
+ * @see <a href="https://csrc.nist.gov/pubs/sp/800/208/final">SP 800-208</a>
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD, ElementType.FIELD})
-public @interface CNSA20 {
+public @interface SP_800_208 {
 
     /**
      * A note, such as a link to the section or table the element relies on.

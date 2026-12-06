@@ -19,24 +19,30 @@ class KEMTest {
 
     private static final String ALGORITHM_DHKEM = "DHKEM";
 
-    @FIPS203
+    @FIPS_203
     private static final String ALGORITHM_ML_KEM = "ML-KEM";
 
-    @FIPS203
+    @FIPS_203
     private static final String ALGORITHM_ML_KEM_512 = "ML-KEM-512";
 
-    @FIPS203
+    @FIPS_203
     private static final String ALGORITHM_ML_KEM_768 = "ML-KEM-768";
 
-    @FIPS203
-    @CNSA20
+    @FIPS_203
+    @CNSA_20
     private static final String ALGORITHM_ML_KEM_1024 = "ML-KEM-1024";
 
     // the size of ML-KEM's shared secret (K); the same for every parameter set
-    @FIPS203
+    @FIPS_203
     private static final int SHARED_SECRET_SIZE_ML_KEM = 256;
 
     private static final int SHARED_SECRET_BYTES_ML_KEM = SHARED_SECRET_SIZE_ML_KEM >> 3;
+
+    private static final String ALGORITHM_AES = "AES";
+
+    private static final int KEY_SIZE_AES_256 = 256;
+
+    private static final int KEY_BYTES_AES_256 = KEY_SIZE_AES_256 >> 3;
 
     // https://docs.oracle.com/en/java/javase/27/docs/specs/security/standard-names.html#kem-algorithms
     static final List<String> ALGORITHMS = List.of(
@@ -73,9 +79,10 @@ class KEMTest {
             "BC,     ML-KEM-768,  1088",
             "BC,     ML-KEM-1024, 1568"
     })
+    @DisplayName("ML-KEM: encapsulate and decapsulate (FIPS 203 Table 3 sizes)")
     @ParameterizedTest
     // Table 3. Sizes (in bytes) of keys and ciphertexts of ML-KEM
-    @FIPS203("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=48")
+    @FIPS_203("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=48")
     void ML_KEM(final @Nullable String provider,
                 final @Nullable String parameterSet,
                 final int ciphertextLength)
@@ -109,8 +116,9 @@ class KEMTest {
             "SunJCE",
             "BC"
     })
+    @DisplayName("ML-KEM: each encapsulation gives a fresh secret")
     @ParameterizedTest
-    @FIPS203
+    @FIPS_203
     void ML_KEM_freshEachEncapsulation(final @Nullable String provider)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
@@ -135,8 +143,9 @@ class KEMTest {
             "SunJCE",
             "BC"
     })
+    @DisplayName("ML-KEM: implicit rejection gives a different secret")
     @ParameterizedTest
-    @FIPS203
+    @FIPS_203
     void ML_KEM_implicitRejection(final @Nullable String provider) throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         final var alicePair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
@@ -166,8 +175,9 @@ class KEMTest {
             "SunJCE",
             "BC"
     })
+    @DisplayName("ML-KEM: a ciphertext of the wrong length is rejected")
     @ParameterizedTest
-    @FIPS203
+    @FIPS_203
     void ML_KEM_wrongCiphertextLength(final @Nullable String provider)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
@@ -183,8 +193,9 @@ class KEMTest {
      * A sized name accepts only keys of its own parameter set. Bouncy Castle has no sized KEM
      * names, only {@value #ALGORITHM_ML_KEM}.
      */
+    @DisplayName("ML-KEM: a sized name rejects keys of another set")
     @Test
-    @FIPS203
+    @FIPS_203
     void ML_KEM_sizedNameRejectsOtherParameterSet() throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         final var alicePair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_512, "SunJCE")
@@ -208,8 +219,9 @@ class KEMTest {
             "BC,     SunJCE, ML-KEM-768",
             "BC,     SunJCE, ML-KEM-1024"
     })
+    @DisplayName("ML-KEM: SunJCE and Bouncy Castle interoperate")
     @ParameterizedTest
-    @FIPS203
+    @FIPS_203
     void ML_KEM_interoperability(final @Nullable String aliceProvider,
                                  final @Nullable String bobProvider,
                                  final @Nullable String parameterSet)
@@ -256,8 +268,9 @@ class KEMTest {
             "BC,     ML-KEM-768",
             "BC,     ML-KEM-1024"
     })
+    @DisplayName("ML-KEM, then HKDF: both sides derive the same AES-256 key")
     @ParameterizedTest
-    @FIPS203
+    @FIPS_203
     void ML_KEM_thenHKDF(final @Nullable String provider, final @Nullable String parameterSet)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
@@ -277,18 +290,18 @@ class KEMTest {
         final var info = "key establishment".getBytes(StandardCharsets.US_ASCII);
         final var kdf = KDF.getInstance("HKDF-SHA384", "SunJCE");
         final var bobKey = kdf.deriveKey(
-                SecretKeyTest.ALGORITHM_AES,
+                ALGORITHM_AES,
                 HKDFParameterSpec.ofExtract().addIKM(bobSecret)
-                        .thenExpand(info, SecretKeyTest.KEY_BYTES_AES_256)
+                        .thenExpand(info, KEY_BYTES_AES_256)
         );
         final var aliceKey = kdf.deriveKey(
-                SecretKeyTest.ALGORITHM_AES,
+                ALGORITHM_AES,
                 HKDFParameterSpec.ofExtract().addIKM(aliceSecret)
-                        .thenExpand(info, SecretKeyTest.KEY_BYTES_AES_256)
+                        .thenExpand(info, KEY_BYTES_AES_256)
         );
         // ------------------------------------------------------------------------------------ then
-        assertEquals(SecretKeyTest.ALGORITHM_AES, aliceKey.getAlgorithm());
-        assertEquals(SecretKeyTest.KEY_BYTES_AES_256, aliceKey.getEncoded().length);
+        assertEquals(ALGORITHM_AES, aliceKey.getAlgorithm());
+        assertEquals(KEY_BYTES_AES_256, aliceKey.getEncoded().length);
         assertArrayEquals(bobKey.getEncoded(), aliceKey.getEncoded());
     }
 }

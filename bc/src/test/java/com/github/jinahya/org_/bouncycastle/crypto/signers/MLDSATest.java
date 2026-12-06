@@ -1,6 +1,6 @@
 package com.github.jinahya.org_.bouncycastle.crypto.signers;
 
-import com.github.jinahya.pqc.annotation.FIPS204;
+import com.github.jinahya.pqc.annotation.FIPS_204;
 import org.bouncycastle.crypto.CryptoException;
 import org.bouncycastle.crypto.params.ParametersWithRandom;
 import org.bouncycastle.crypto.params.MLDSAKeyGenerationParameters;
@@ -8,6 +8,7 @@ import org.bouncycastle.crypto.generators.MLDSAKeyPairGenerator;
 import org.bouncycastle.crypto.params.MLDSAParameters;
 import org.bouncycastle.crypto.params.MLDSAPublicKeyParameters;
 import org.bouncycastle.crypto.signers.MLDSASigner;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -39,9 +40,10 @@ class MLDSATest {
             "ML-DSA-65, 1952, 3309",
             "ML-DSA-87, 2592, 4627"
     })
+    @DisplayName("ML-DSA: sign and verify (FIPS 204 Table 2 sizes)")
     @ParameterizedTest
     // Table 2. Sizes (in bytes) of keys and signatures of ML-DSA
-    @FIPS204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
+    @FIPS_204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
     void ML_DSA(final String parameterSet, final int publicKeyLength, final int signatureLength)
             throws CryptoException {
         // ----------------------------------------------------------------------------------- given

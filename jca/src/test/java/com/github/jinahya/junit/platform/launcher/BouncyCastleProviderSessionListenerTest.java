@@ -1,6 +1,7 @@
 package com.github.jinahya.junit.platform.launcher;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.security.Security;
@@ -14,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
  */
 class BouncyCastleProviderSessionListenerTest {
 
+    @DisplayName("Bouncy Castle is registered as \"BC\"")
     @Test
     void registered() {
         // ------------------------------------------------------------------------------------ when
@@ -22,6 +24,7 @@ class BouncyCastleProviderSessionListenerTest {
         assertInstanceOf(BouncyCastleProvider.class, provider);
     }
 
+    @DisplayName("Bouncy Castle comes after the JDK's providers")
     @Test
     void registeredLast() {
         // ------------------------------------------------------------------------------------ when

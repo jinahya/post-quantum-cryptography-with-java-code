@@ -1,6 +1,7 @@
 package com.github.jinahya.javax_.net.ssl;
 
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -513,6 +514,7 @@ class SSLParametersTest {
             "secp384r1",
             "ffdhe2048"
     })
+    @DisplayName("TLS 1.3: classical key exchange groups")
     @ParameterizedTest
     void classical(final @Nullable String namedGroup) throws Exception {
         // ------------------------------------------------------------------------------ when, then
@@ -528,6 +530,7 @@ class SSLParametersTest {
             "SecP256r1MLKEM768",
             "SecP384r1MLKEM1024"
     })
+    @DisplayName("TLS 1.3: hybrid ML-KEM key exchange groups (JEP 527)")
     @ParameterizedTest
     void hybrid(final @Nullable String namedGroup) throws Exception {
         // ------------------------------------------------------------------------------ when, then
@@ -541,6 +544,7 @@ class SSLParametersTest {
      * SSLProtocolException for an unexpected_message alert) is up to the implementation, so this
      * checks only for an SSLException.
      */
+    @DisplayName("TLS 1.3: a hybrid-only server rejects a classical client")
     @Test
     void hybridOnlyServerRejectsClassicalClient() {
         // ------------------------------------------------------------------------------ when, then

@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -81,6 +82,7 @@ class NodeMlKemInteropTest {
      * Node.js generates the key pair and decapsulates; the JDK encapsulates with Node.js's public
      * key.
      */
+    @DisplayName("ML-KEM: the JDK encapsulates, Node.js decapsulates")
     @Test
     void jdkEncapsulates_nodeDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -101,6 +103,7 @@ class NodeMlKemInteropTest {
      * The JDK generates the key pair and decapsulates; Node.js encapsulates with the JDK's public
      * key.
      */
+    @DisplayName("ML-KEM: Node.js encapsulates, the JDK decapsulates")
     @Test
     void nodeEncapsulates_jdkDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -118,6 +121,7 @@ class NodeMlKemInteropTest {
      * Private keys cross over too: Node.js decapsulates with a JDK-generated PKCS #8 key, the JDK
      * decapsulates with a Node.js-generated one.
      */
+    @DisplayName("ML-KEM: private keys cross over between the JDK and Node.js")
     @Test
     void privateKeysCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given

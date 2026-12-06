@@ -1,6 +1,7 @@
 package com.github.jinahya.javax_.crypto;
 
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -104,6 +105,7 @@ class CipherTest {
             "BC,         BC,     3072",
             "BC,         BC,     4096"
     })
+    @DisplayName("RSA-OAEP key transport, replaced by ML-KEM")
     @ParameterizedTest
     void RSA_OAEP(final @Nullable String keyPairProvider,
                   final @Nullable String cipherProvider,

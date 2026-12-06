@@ -15,7 +15,7 @@
   <packaging>pom</packaging>
 
   <modules>
-    <!-- marker annotations (@FIPS203, @FIPS204, @FIPS205, @SP800208, @CNSA20) shared by the other modules -->
+    <!-- marker annotations (@FIPS_203, @FIPS_204, @FIPS_205, @SP_800_208, @CNSA_20) shared by the other modules -->
     <module>annotation</module>
     <!-- the JCA, JCE and JSSE APIs with the JDK providers, plus Bouncy Castle registered as "BC" -->
     <module>jca</module>

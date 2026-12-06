@@ -1,12 +1,13 @@
 package com.github.jinahya.org_.bouncycastle.crypto.signers;
 
-import com.github.jinahya.pqc.annotation.FIPS205;
+import com.github.jinahya.pqc.annotation.FIPS_205;
 import org.bouncycastle.crypto.params.ParametersWithRandom;
 import org.bouncycastle.crypto.params.SLHDSAKeyGenerationParameters;
 import org.bouncycastle.crypto.generators.SLHDSAKeyPairGenerator;
 import org.bouncycastle.crypto.params.SLHDSAParameters;
 import org.bouncycastle.crypto.params.SLHDSAPublicKeyParameters;
 import org.bouncycastle.crypto.signers.SLHDSASigner;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -56,9 +57,10 @@ class SLHDSATest {
             "SLH-DSA-SHA2-256f,  64, 49856",
             "SLH-DSA-SHAKE-256f, 64, 49856"
     })
+    @DisplayName("SLH-DSA: sign and verify (FIPS 205 Table 2 sizes)")
     @ParameterizedTest
     // Table 2. SLH-DSA parameter sets
-    @FIPS205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
+    @FIPS_205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
     void SLH_DSA(final String parameterSet, final int publicKeyLength, final int signatureLength) {
         // ----------------------------------------------------------------------------------- given
         final var random = new SecureRandom();

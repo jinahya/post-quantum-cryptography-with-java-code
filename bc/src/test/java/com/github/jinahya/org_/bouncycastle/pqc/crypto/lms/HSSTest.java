@@ -2,6 +2,7 @@ package com.github.jinahya.org_.bouncycastle.pqc.crypto.lms;
 
 import com.github.jinahya.pqc.annotation.*;
 import org.bouncycastle.pqc.crypto.lms.*;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.*;
 import org.junit.jupiter.params.provider.*;
 
@@ -25,8 +26,9 @@ class HSSTest {
      * Signs with an HSS key of the given number of levels; a single level is plain LMS.
      */
     @ValueSource(ints = {1, 2})
+    @DisplayName("HSS/LMS: each signature uses up one one-time key")
     @ParameterizedTest
-    @SP800208
+    @SP_800_208
     void HSS(final int levels) {
         // ----------------------------------------------------------------------------------- given
         // each level: a tree of height 5 (32 one-time keys), SHA-256, Winternitz parameter 8

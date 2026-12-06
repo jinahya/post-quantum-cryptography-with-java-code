@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
@@ -101,6 +102,7 @@ class OpenSslTlsHybridInteropTest {
     /**
      * The JDK connects to {@code openssl s_server}.
      */
+    @DisplayName("TLS 1.3 hybrid: JDK client, OpenSSL server")
     @ParameterizedTest
     @ValueSource(strings = {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"})
     void jdkClient_openSslServer(final String group, @TempDir final Path dir) throws Exception {
@@ -158,6 +160,7 @@ class OpenSslTlsHybridInteropTest {
     /**
      * {@code openssl s_client} connects to the JDK.
      */
+    @DisplayName("TLS 1.3 hybrid: OpenSSL client, JDK server")
     @ParameterizedTest
     @ValueSource(strings = {"X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"})
     void openSslClient_jdkServer(final String group, @TempDir final Path dir) throws Exception {

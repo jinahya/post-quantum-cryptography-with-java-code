@@ -1,9 +1,10 @@
 package com.github.jinahya.java_.security;
 
 import org.jspecify.annotations.Nullable;
-import com.github.jinahya.pqc.annotation.FIPS204;
-import com.github.jinahya.pqc.annotation.FIPS205;
-import com.github.jinahya.pqc.annotation.SP800208;
+import com.github.jinahya.pqc.annotation.FIPS_204;
+import com.github.jinahya.pqc.annotation.FIPS_205;
+import com.github.jinahya.pqc.annotation.SP_800_208;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -145,6 +146,7 @@ class SignatureTest {
             "BC,         2048, SHA256withRSA",
             "BC,         3072, SHA384withRSA"
     })
+    @DisplayName("RSA (PKCS #1 v1.5), replaced by ML-DSA")
     @ParameterizedTest
     void RSA(final @Nullable String provider, final int keySize, final @Nullable String algorithm)
             throws GeneralSecurityException {
@@ -166,6 +168,7 @@ class SignatureTest {
             "SunRsaSign, 3072",
             "BC,         3072"
     })
+    @DisplayName("RSASSA-PSS, replaced by ML-DSA")
     @ParameterizedTest
     void RSASSA_PSS(final @Nullable String provider, final int keySize)
             throws GeneralSecurityException {
@@ -191,6 +194,7 @@ class SignatureTest {
             "BC,    secp256r1, SHA256withECDSA",
             "BC,    secp384r1, SHA384withECDSA"
     })
+    @DisplayName("ECDSA, replaced by ML-DSA")
     @ParameterizedTest
     void ECDSA(final @Nullable String provider,
                final @Nullable String curve,
@@ -213,6 +217,7 @@ class SignatureTest {
             "BC,    Ed25519,  64",
             "BC,    Ed448,   114"
     })
+    @DisplayName("EdDSA, replaced by ML-DSA")
     @ParameterizedTest
     void EdDSA(final @Nullable String provider,
                final @Nullable String algorithm,
@@ -235,6 +240,7 @@ class SignatureTest {
     @CsvSource({
             "SUN, 2048, SHA256withDSA"
     })
+    @DisplayName("DSA, no longer approved for signing")
     @ParameterizedTest
     void DSA(final @Nullable String provider, final int keySize, final @Nullable String algorithm)
             throws GeneralSecurityException {
@@ -260,9 +266,10 @@ class SignatureTest {
             "BC,  ML-DSA-65, 3309",
             "BC,  ML-DSA-87, 4627"
     })
+    @DisplayName("ML-DSA: sign and verify (FIPS 204 Table 2 sizes)")
     @ParameterizedTest
     // Table 2. Sizes (in bytes) of keys and signatures of ML-DSA
-    @FIPS204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
+    @FIPS_204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
     void ML_DSA(final @Nullable String provider,
                 final @Nullable String parameterSet,
                 final int signatureLength)
@@ -297,9 +304,10 @@ class SignatureTest {
             "BC, SLH-DSA-SHAKE-256S, 29792",
             "BC, SLH-DSA-SHAKE-256F, 49856"
     })
+    @DisplayName("SLH-DSA: sign and verify with Bouncy Castle")
     @ParameterizedTest
     // Table 2. SLH-DSA parameter sets
-    @FIPS205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
+    @FIPS_205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
     void SLH_DSA(final @Nullable String provider,
                  final @Nullable String parameterSet,
                  final int signatureLength)
@@ -315,8 +323,9 @@ class SignatureTest {
     /**
      * The JDK has no SLH-DSA: the SUN provider, which has ML-DSA and HSS/LMS, has no SLH-DSA.
      */
+    @DisplayName("SLH-DSA: the JDK has none")
     @Test
-    @FIPS205
+    @FIPS_205
     void SLH_DSA_notInJdk() {
         // ------------------------------------------------------------------------------ when, then
         assertThrows(NoSuchAlgorithmException.class, () -> Signature.getInstance("SLH-DSA", "SUN"));
@@ -332,8 +341,9 @@ class SignatureTest {
      * The JDK can only verify HSS/LMS signatures. Bouncy Castle generates the key pair and signs;
      * the JDK verifies, after reading Bouncy Castle's public key from its X.509 encoding.
      */
+    @DisplayName("HSS/LMS: Bouncy Castle signs, the JDK verifies")
     @Test
-    @SP800208
+    @SP_800_208
     void HSS_LMS() throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // signer (Bouncy Castle): generates a key pair with the default parameters; signs
@@ -357,8 +367,9 @@ class SignatureTest {
     /**
      * The JDK cannot generate HSS/LMS keys, so it cannot sign.
      */
+    @DisplayName("HSS/LMS: the JDK cannot generate keys")
     @Test
-    @SP800208
+    @SP_800_208
     void HSS_LMS_notGeneratedInJdk() {
         // ------------------------------------------------------------------------------ when, then
         assertThrows(NoSuchAlgorithmException.class,

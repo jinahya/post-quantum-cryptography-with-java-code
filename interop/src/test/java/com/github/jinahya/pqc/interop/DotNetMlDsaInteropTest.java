@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -88,6 +89,7 @@ class DotNetMlDsaInteropTest {
     /**
      * .NET generates the key and signs; the JDK verifies.
      */
+    @DisplayName("ML-DSA: .NET signs, the JDK verifies")
     @Test
     void dotNetSigns_jdkVerifies(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -102,6 +104,7 @@ class DotNetMlDsaInteropTest {
     /**
      * The JDK generates the key and signs; .NET verifies.
      */
+    @DisplayName("ML-DSA: the JDK signs, .NET verifies")
     @Test
     void jdkSigns_dotNetVerifies(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -121,6 +124,7 @@ class DotNetMlDsaInteropTest {
      * Private keys cross over too: .NET signs with a JDK-generated PKCS #8 key, the JDK signs with
      * a .NET-generated one.
      */
+    @DisplayName("ML-DSA: private keys cross over between the JDK and .NET")
     @Test
     void privateKeysCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given

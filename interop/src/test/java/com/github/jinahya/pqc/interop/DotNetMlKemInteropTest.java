@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -77,6 +78,7 @@ class DotNetMlKemInteropTest {
     /**
      * .NET generates the key pair and decapsulates; the JDK encapsulates with .NET's public key.
      */
+    @DisplayName("ML-KEM: the JDK encapsulates, .NET decapsulates")
     @Test
     void jdkEncapsulates_dotNetDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -96,6 +98,7 @@ class DotNetMlKemInteropTest {
     /**
      * The JDK generates the key pair and decapsulates; .NET encapsulates with the JDK's public key.
      */
+    @DisplayName("ML-KEM: .NET encapsulates, the JDK decapsulates")
     @Test
     void dotNetEncapsulates_jdkDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -113,6 +116,7 @@ class DotNetMlKemInteropTest {
      * Private keys cross over too: .NET decapsulates with a JDK-generated PKCS #8 key, the JDK
      * decapsulates with a .NET-generated one.
      */
+    @DisplayName("ML-KEM: private keys cross over between the JDK and .NET")
     @Test
     void privateKeysCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given

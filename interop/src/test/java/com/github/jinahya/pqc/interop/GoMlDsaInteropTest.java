@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -92,6 +93,7 @@ class GoMlDsaInteropTest {
     /**
      * Go generates the key and signs; the JDK verifies.
      */
+    @DisplayName("ML-DSA: Go signs, the JDK verifies")
     @Test
     void goSigns_jdkVerifies(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -106,6 +108,7 @@ class GoMlDsaInteropTest {
     /**
      * The JDK generates the key and signs; Go verifies.
      */
+    @DisplayName("ML-DSA: the JDK signs, Go verifies")
     @Test
     void jdkSigns_goVerifies(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -125,6 +128,7 @@ class GoMlDsaInteropTest {
      * Private keys cross over too: Go signs with a JDK-generated PKCS #8 key, the JDK signs with a
      * Go-generated one.
      */
+    @DisplayName("ML-DSA: private keys cross over between the JDK and Go")
     @Test
     void privateKeysCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given

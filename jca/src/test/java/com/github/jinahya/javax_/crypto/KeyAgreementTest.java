@@ -1,6 +1,7 @@
 package com.github.jinahya.javax_.crypto;
 
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.*;
 import org.junit.jupiter.params.provider.*;
 
@@ -75,6 +76,7 @@ class KeyAgreementTest {
             "BC,     3072",
             "BC,     4096"
     })
+    @DisplayName("Diffie-Hellman, replaced by ML-KEM")
     @ParameterizedTest
     void DiffieHellman(final @Nullable String provider,
                        final int keySize) throws GeneralSecurityException {
@@ -123,6 +125,7 @@ class KeyAgreementTest {
             "BC,    secp384r1",
             "BC,    secp521r1"
     })
+    @DisplayName("ECDH, replaced by ML-KEM")
     @ParameterizedTest
     void ECDH(final @Nullable String provider,
               final @Nullable String curve) throws GeneralSecurityException {
@@ -148,6 +151,7 @@ class KeyAgreementTest {
             "BC,    X25519",
             "BC,    X448"
     })
+    @DisplayName("XDH (X25519, X448), replaced by ML-KEM")
     @ParameterizedTest
     void XDH(final @Nullable String provider,
              final @Nullable String algorithm) throws GeneralSecurityException {

@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -108,6 +109,7 @@ class GoMlKemInteropTest {
     /**
      * Go generates the key pair and decapsulates; the JDK encapsulates with Go's public key.
      */
+    @DisplayName("ML-KEM: the JDK encapsulates, Go decapsulates")
     @Test
     void jdkEncapsulates_goDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -127,6 +129,7 @@ class GoMlKemInteropTest {
     /**
      * The JDK generates the key pair and decapsulates; Go encapsulates with the JDK's public key.
      */
+    @DisplayName("ML-KEM: Go encapsulates, the JDK decapsulates")
     @Test
     void goEncapsulates_jdkDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -145,6 +148,7 @@ class GoMlKemInteropTest {
      * Seeds cross over too: Go decapsulates with the JDK's seed, the JDK decapsulates with Go's.
      * The JDK writes its ML-KEM private keys in the seed-only PKCS #8 form.
      */
+    @DisplayName("ML-KEM: seeds cross over between the JDK and Go")
     @Test
     void seedsCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given

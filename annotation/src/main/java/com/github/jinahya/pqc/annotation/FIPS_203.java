@@ -15,7 +15,7 @@ import java.lang.annotation.Target;
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD, ElementType.FIELD})
-public @interface FIPS203 {
+public @interface FIPS_203 {
 
     /**
      * A note, such as a link to the section or table the element relies on.

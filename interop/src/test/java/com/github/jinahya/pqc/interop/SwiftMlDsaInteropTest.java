@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc.interop;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -114,6 +115,7 @@ class SwiftMlDsaInteropTest {
     /**
      * CryptoKit generates the key and signs; the JDK verifies.
      */
+    @DisplayName("ML-DSA: CryptoKit signs, the JDK verifies")
     @Test
     void swiftSigns_jdkVerifies(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -128,6 +130,7 @@ class SwiftMlDsaInteropTest {
     /**
      * The JDK generates the key and signs; CryptoKit verifies.
      */
+    @DisplayName("ML-DSA: the JDK signs, CryptoKit verifies")
     @Test
     void jdkSigns_swiftVerifies(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
@@ -148,6 +151,7 @@ class SwiftMlDsaInteropTest {
      * Seeds cross over too: CryptoKit signs with the JDK's seed, the JDK signs with CryptoKit's.
      * The JDK writes its ML-DSA private keys in the seed-only PKCS #8 form.
      */
+    @DisplayName("ML-DSA: seeds cross over between the JDK and CryptoKit")
     @Test
     void seedsCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
