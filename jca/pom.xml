@@ -10,7 +10,7 @@
     <version>0.0.1-SNAPSHOT</version>
   </parent>
 
-  <artifactId>post-quantum-cryptography-with-java-code-jdk</artifactId>
+  <artifactId>post-quantum-cryptography-with-java-code-jca</artifactId>
 
   <dependencies>
     <!-- version comes from bc-lts8on-bom; for comparing with the JDK's providers -->

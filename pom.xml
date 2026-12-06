@@ -15,8 +15,8 @@
   <packaging>pom</packaging>
 
   <modules>
-    <!-- the JDK's built-in provider only -->
-    <module>jdk</module>
+    <!-- the JCA, JCE and JSSE APIs with the JDK providers, plus Bouncy Castle registered as "BC" -->
+    <module>jca</module>
     <!-- Bouncy Castle LTS (bcprov-lts8on), used through the JCA -->
     <module>bc</module>
     <!-- the JDK provider against other languages and tools; tests skip when a tool is missing -->

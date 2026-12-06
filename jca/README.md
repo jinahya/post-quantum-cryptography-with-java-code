@@ -1,6 +1,7 @@
-# jdk
+# jca
 
-Examples for the JDK's built-in providers (JDK 27). Every example is a self-contained JUnit test under
+Examples for the JCA, JCE and JSSE APIs (JDK 27), run with the JDK's providers and with Bouncy Castle
+registered as `"BC"`. Every example is a self-contained JUnit test under
 `src/test`; the module ships nothing.
 
 ## Layout
