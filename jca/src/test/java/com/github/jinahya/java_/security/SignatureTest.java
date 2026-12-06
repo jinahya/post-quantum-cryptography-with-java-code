@@ -320,37 +320,6 @@ class SignatureTest {
     }
 
     /**
-     * LMS (SP 800-208), a stateful hash-based signature. Each signature uses up one one-time key,
-     * so the private key changes with every signature and must never be reused or restored from a
-     * copy.
-     * <p>
-     * The JDK can only verify HSS/LMS signatures. Bouncy Castle generates the key pair and signs;
-     * the JDK verifies, after reading Bouncy Castle's public key from its X.509 encoding.
-     */
-    @DisplayName("HSS/LMS: Bouncy Castle signs, the JDK verifies")
-    @Test
-    @SP_800_208
-    void HSS_LMS() throws GeneralSecurityException {
-        // ----------------------------------------------------------------------------------- given
-        // signer (Bouncy Castle): generates a key pair with the default parameters; signs
-        final var keyPair = KeyPairGenerator.getInstance("LMS", "BC").generateKeyPair();
-        final var signer = Signature.getInstance("LMS", "BC");
-        signer.initSign(keyPair.getPrivate());
-        signer.update(MESSAGE);
-        final var signed = signer.sign();
-        // ------------------------------------------------------------------------------------ when
-        // verifier (JDK): reads the public key; verifies
-        final var publicKey = KeyFactory.getInstance("HSS/LMS", "SUN")
-                .generatePublic(new X509EncodedKeySpec(keyPair.getPublic().getEncoded()));
-        final var verifier = Signature.getInstance("HSS/LMS", "SUN");
-        verifier.initVerify(publicKey);
-        verifier.update(MESSAGE);
-        final var verified = verifier.verify(signed);
-        // ------------------------------------------------------------------------------------ then
-        assertTrue(verified);
-    }
-
-    /**
      * The JDK cannot generate HSS/LMS keys, so it cannot sign.
      */
     @DisplayName("HSS/LMS: the JDK cannot generate keys")

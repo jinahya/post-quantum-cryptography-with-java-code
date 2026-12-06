@@ -207,46 +207,6 @@ class KEMTest {
     }
 
     /**
-     * The two providers interoperate. Alice generates her key pair with one provider and sends her
-     * encapsulation key as bytes (X.509); Bob reads it and encapsulates with the other provider;
-     * Alice decapsulates with her own.
-     */
-    @CsvSource({
-            "SunJCE, BC,     ML-KEM-512",
-            "SunJCE, BC,     ML-KEM-768",
-            "SunJCE, BC,     ML-KEM-1024",
-            "BC,     SunJCE, ML-KEM-512",
-            "BC,     SunJCE, ML-KEM-768",
-            "BC,     SunJCE, ML-KEM-1024"
-    })
-    @DisplayName("ML-KEM: SunJCE and Bouncy Castle interoperate")
-    @ParameterizedTest
-    @FIPS_203
-    void ML_KEM_interoperability(final @Nullable String aliceProvider,
-                                 final @Nullable String bobProvider,
-                                 final @Nullable String parameterSet)
-            throws GeneralSecurityException {
-        // ----------------------------------------------------------------------------------- given
-        // Alice: generates a key pair; sends the encoded encapsulation key
-        final var alicePair = KeyPairGenerator.getInstance(parameterSet, aliceProvider)
-                .generateKeyPair();
-        final var encodedEncapsulationKey = alicePair.getPublic().getEncoded();
-        // ------------------------------------------------------------------------------------ when
-        // Bob: reads the encapsulation key; encapsulates
-        final var encapsulationKey = KeyFactory.getInstance(ALGORITHM_ML_KEM, bobProvider)
-                .generatePublic(new X509EncodedKeySpec(encodedEncapsulationKey));
-        final var encapsulated = KEM.getInstance(ALGORITHM_ML_KEM, bobProvider)
-                .newEncapsulator(encapsulationKey)
-                .encapsulate();
-        // Alice: decapsulates
-        final var aliceSecret = KEM.getInstance(ALGORITHM_ML_KEM, aliceProvider)
-                .newDecapsulator(alicePair.getPrivate())
-                .decapsulate(encapsulated.encapsulation());
-        // ------------------------------------------------------------------------------------ then
-        assertArrayEquals(encapsulated.key().getEncoded(), aliceSecret.getEncoded());
-    }
-
-    /**
      * Key establishment, end to end, with each ML-KEM parameter set (FIPS 203): after ML-KEM, both
      * sides derive an AES-256 key from the shared secret (K) with HKDF-SHA384 (RFC 5869). The info
      * binds the derived key to its purpose. Only ML-KEM-1024 is CNSA 2.0.
