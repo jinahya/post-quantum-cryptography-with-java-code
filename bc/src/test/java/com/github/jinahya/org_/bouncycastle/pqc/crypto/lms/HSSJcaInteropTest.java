@@ -29,10 +29,10 @@ class HSSJcaInteropTest {
      * only verify HSS/LMS, verifies.
      */
     @ValueSource(ints = {1, 2})
-    @DisplayName("HSS/LMS: the JDK verifies what the lightweight API signs")
+    @DisplayName("HSS/LMS: the JCA verifies what the lightweight API signs")
     @ParameterizedTest
     @SP_800_208
-    void HSS_lightweightToJdk(final int levels) throws IOException, GeneralSecurityException {
+    void HSS_lightweightToJca(final int levels) throws IOException, GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // signer (lightweight): generates a key pair; signs
         final var lmsParameters = Collections.nCopies(
