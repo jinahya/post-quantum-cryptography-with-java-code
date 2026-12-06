@@ -23,17 +23,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * ML-DSA-65 between the JDK's built-in provider and Go {@code crypto/mldsa} and {@code crypto/x509} (1.27 or later).
+ * ML-DSA-65 between the JDK's built-in provider and Go {@code crypto/mldsa} and
+ * {@code crypto/x509} (1.27 or later).
  * <p>
- * The Go side is {@code src/test/go/mldsa/main.go}, run with {@code go run}. Keys travel as DER: public keys as X.509
- * {@code SubjectPublicKeyInfo}, private keys as PKCS #8.
+ * The Go side is {@code src/test/go/mldsa/main.go}, run with {@code go run}. Keys travel as DER:
+ * public keys as X.509 {@code SubjectPublicKeyInfo}, private keys as PKCS #8.
  */
 @Tag("interop")
 class GoMlDsaInteropTest {
 
     private static final String ALGORITHM = "ML-DSA-65";
 
-    private static final Path SCRIPT = Path.of("src", "test", "go", "mldsa", "main.go").toAbsolutePath();
+    private static final Path SCRIPT =
+            Path.of("src", "test", "go", "mldsa", "main.go").toAbsolutePath();
 
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
@@ -50,11 +52,13 @@ class GoMlDsaInteropTest {
         assumeTrue(matcher.find(), "unknown go version: " + version);
         final var major = Integer.parseInt(matcher.group(1));
         final var minor = Integer.parseInt(matcher.group(2));
-        assumeTrue(major > 1 || (major == 1 && minor >= 27), "go 1.27 or later required: " + version);
+        assumeTrue(major > 1 || (major == 1 && minor >= 27),
+                   "go 1.27 or later required: " + version);
     }
 
     /**
-     * Runs a command in the given directory and returns its output; fails unless it exits with {@code 0}.
+     * Runs a command in the given directory and returns its output; fails unless it exits with
+     * {@code 0}.
      */
     private static String run(final Path directory, final String... command)
             throws IOException, InterruptedException {
@@ -62,19 +66,23 @@ class GoMlDsaInteropTest {
                 .directory(directory.toFile())
                 .redirectErrorStream(true)
                 .start();
-        final var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertTrue(process.waitFor(180, TimeUnit.SECONDS), "timed out: " + String.join(" ", command));
+        final var output = new String(process.getInputStream().readAllBytes(),
+                                      StandardCharsets.UTF_8);
+        assertTrue(process.waitFor(180, TimeUnit.SECONDS),
+                   "timed out: " + String.join(" ", command));
         assertEquals(0, process.exitValue(), () -> String.join(" ", command) + "\n" + output);
         return output;
     }
 
-    private static void go(final Path dir, final String command) throws IOException, InterruptedException {
+    private static void go(final Path dir, final String command)
+            throws IOException, InterruptedException {
         run(dir, "go", "run", SCRIPT.toString(), command, dir.toString());
     }
 
     private static boolean jdkVerify(final Path dir) throws Exception {
         final var publicKey = KeyFactory.getInstance("ML-DSA")
-                .generatePublic(new X509EncodedKeySpec(Files.readAllBytes(dir.resolve("public.der"))));
+                .generatePublic(new X509EncodedKeySpec(
+                        Files.readAllBytes(dir.resolve("public.der"))));
         final var verifier = Signature.getInstance("ML-DSA");
         verifier.initVerify(publicKey);
         verifier.update(Files.readAllBytes(dir.resolve("message")));
@@ -86,9 +94,12 @@ class GoMlDsaInteropTest {
      */
     @Test
     void goSigns_jdkVerifies(@TempDir final Path dir) throws Exception {
+        // ----------------------------------------------------------------------------------- given
         Files.write(dir.resolve("message"), MESSAGE);
         go(dir, "keygen");
+        // ------------------------------------------------------------------------------------ when
         go(dir, "sign");
+        // ------------------------------------------------------------------------------------ then
         assertTrue(jdkVerify(dir));
     }
 
@@ -97,13 +108,16 @@ class GoMlDsaInteropTest {
      */
     @Test
     void jdkSigns_goVerifies(@TempDir final Path dir) throws Exception {
+        // ----------------------------------------------------------------------------------- given
         final var keyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
         final var signer = Signature.getInstance("ML-DSA");
         signer.initSign(keyPair.getPrivate());
         signer.update(MESSAGE);
         Files.write(dir.resolve("message"), MESSAGE);
         Files.write(dir.resolve("public.der"), keyPair.getPublic().getEncoded());
+        // ------------------------------------------------------------------------------------ when
         Files.write(dir.resolve("signature"), signer.sign());
+        // ------------------------------------------------------------------------------------ then
         go(dir, "verify");
     }
 
@@ -113,23 +127,28 @@ class GoMlDsaInteropTest {
      */
     @Test
     void privateKeysCrossOver(@TempDir final Path dir) throws Exception {
+        // ----------------------------------------------------------------------------------- given
         Files.write(dir.resolve("message"), MESSAGE);
-
         // JDK private key -> Go signs -> JDK verifies
         final var keyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
         Files.write(dir.resolve("private.der"), keyPair.getPrivate().getEncoded());
         Files.write(dir.resolve("public.der"), keyPair.getPublic().getEncoded());
+        // ------------------------------------------------------------------------------------ when
         go(dir, "sign");
+        // ------------------------------------------------------------------------------------ then
         assertTrue(jdkVerify(dir));
-
+        // ----------------------------------------------------------------------------------- given
         // Go private key -> JDK signs -> Go verifies
         go(dir, "keygen");
         final var privateKey = KeyFactory.getInstance("ML-DSA")
-                .generatePrivate(new PKCS8EncodedKeySpec(Files.readAllBytes(dir.resolve("private.der"))));
+                .generatePrivate(new PKCS8EncodedKeySpec(
+                        Files.readAllBytes(dir.resolve("private.der"))));
+        // ------------------------------------------------------------------------------------ when
         final var signer = Signature.getInstance("ML-DSA");
         signer.initSign(privateKey);
         signer.update(MESSAGE);
         Files.write(dir.resolve("signature"), signer.sign());
+        // ------------------------------------------------------------------------------------ then
         go(dir, "verify");
     }
 }

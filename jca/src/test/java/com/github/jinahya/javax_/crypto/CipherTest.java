@@ -93,8 +93,8 @@ class CipherTest {
      * receiver's RSA public key, and the receiver unwraps it with the private key. Shor's algorithm
      * breaks RSA.
      * <p>
-     * The JDK splits RSA across two providers: SunRsaSign generates the key pair, and SunJCE does the
-     * encryption.
+     * The JDK splits RSA across two providers: SunRsaSign generates the key pair, and SunJCE does
+     * the encryption.
      */
     @CsvSource({
             "SunRsaSign, SunJCE, 2048",
@@ -109,7 +109,7 @@ class CipherTest {
                   final @Nullable String cipherProvider,
                   final int keySize)
             throws GeneralSecurityException {
-        // given
+        // ----------------------------------------------------------------------------------- given
         final var transformation = "RSA/ECB/OAEPWithSHA-256AndMGF1Padding";
         // receiver: generates an RSA key pair; publishes the public key
         final var keyPairGenerator = KeyPairGenerator.getInstance("RSA", keyPairProvider);
@@ -119,8 +119,7 @@ class CipherTest {
         final var keyGenerator = KeyGenerator.getInstance("AES", cipherProvider);
         keyGenerator.init(256);
         final var secretKey = keyGenerator.generateKey();
-
-        // when
+        // ------------------------------------------------------------------------------------ when
         // sender: wraps the secret key with the receiver's public key
         final var wrapCipher = Cipher.getInstance(transformation, cipherProvider);
         wrapCipher.init(Cipher.WRAP_MODE, receiverKeyPair.getPublic());
@@ -129,8 +128,7 @@ class CipherTest {
         final var unwrapCipher = Cipher.getInstance(transformation, cipherProvider);
         unwrapCipher.init(Cipher.UNWRAP_MODE, receiverKeyPair.getPrivate());
         final var unwrapped = unwrapCipher.unwrap(wrapped, "AES", Cipher.SECRET_KEY);
-
-        // then
+        // ------------------------------------------------------------------------------------ then
         // the wrapped key is as long as the RSA modulus
         assertEquals(keySize / Byte.SIZE, wrapped.length);
         assertArrayEquals(secretKey.getEncoded(), unwrapped.getEncoded());

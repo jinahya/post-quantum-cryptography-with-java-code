@@ -44,19 +44,17 @@ class MLDSATest {
     @FIPS204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
     void ML_DSA(final String parameterSet, final int publicKeyLength, final int signatureLength)
             throws CryptoException {
-        // given
+        // ----------------------------------------------------------------------------------- given
         final var random = new SecureRandom();
         final var keyPairGenerator = new MLDSAKeyPairGenerator();
         keyPairGenerator.init(new MLDSAKeyGenerationParameters(random, parameters(parameterSet)));
         final var keyPair = keyPairGenerator.generateKeyPair();
-
-        // when
+        // ------------------------------------------------------------------------------------ when
         final var signer = new MLDSASigner();
         signer.init(true, new ParametersWithRandom(keyPair.getPrivate(), random));
         signer.update(MESSAGE, 0, MESSAGE.length);
         final var signature = signer.generateSignature();
-
-        // then
+        // ------------------------------------------------------------------------------------ then
         final var publicKey = (MLDSAPublicKeyParameters) keyPair.getPublic();
         assertEquals(publicKeyLength, publicKey.getEncoded().length);
         assertEquals(signatureLength, signature.length);

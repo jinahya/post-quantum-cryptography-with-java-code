@@ -1,29 +1,21 @@
 package com.github.jinahya.org_.bouncycastle.pqc.crypto.lms;
 
-import com.github.jinahya.pqc.annotation.SP800208;
-import org.bouncycastle.pqc.crypto.lms.HSSKeyGenerationParameters;
-import org.bouncycastle.pqc.crypto.lms.HSSKeyPairGenerator;
-import org.bouncycastle.pqc.crypto.lms.HSSPrivateKeyParameters;
-import org.bouncycastle.pqc.crypto.lms.HSSSigner;
-import org.bouncycastle.pqc.crypto.lms.LMOtsParameters;
-import org.bouncycastle.pqc.crypto.lms.LMSParameters;
-import org.bouncycastle.pqc.crypto.lms.LMSigParameters;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import com.github.jinahya.pqc.annotation.*;
+import org.bouncycastle.pqc.crypto.lms.*;
+import org.junit.jupiter.params.*;
+import org.junit.jupiter.params.provider.*;
 
-import java.nio.charset.StandardCharsets;
-import java.security.SecureRandom;
-import java.util.Collections;
+import java.nio.charset.*;
+import java.security.*;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * HSS/LMS with Bouncy Castle's own (lightweight) API, without the JCA.
  * <p>
- * HSS/LMS is stateful: every signature uses up one one-time key, so the private key changes with each
- * signing.
+ * HSS/LMS is stateful: every signature uses up one one-time key, so the private key changes with
+ * each signing.
  */
 class HSSTest {
 
@@ -36,7 +28,7 @@ class HSSTest {
     @ParameterizedTest
     @SP800208
     void HSS(final int levels) {
-        // given
+        // ----------------------------------------------------------------------------------- given
         // each level: a tree of height 5 (32 one-time keys), SHA-256, Winternitz parameter 8
         final var lmsParameters = Collections.nCopies(
                 levels,
@@ -47,13 +39,11 @@ class HSSTest {
         final var keyPair = keyPairGenerator.generateKeyPair();
         final var privateKey = (HSSPrivateKeyParameters) keyPair.getPrivate();
         final var usagesBefore = privateKey.getUsagesRemaining();
-
-        // when
+        // ------------------------------------------------------------------------------------ when
         final var signer = new HSSSigner();
         signer.init(true, privateKey);
         final var signature = signer.generateSignature(MESSAGE);
-
-        // then
+        // ------------------------------------------------------------------------------------ then
         // 32 one-time keys per level; signing used up one
         assertEquals(1L << (5 * levels), usagesBefore);
         assertEquals(usagesBefore - 1, privateKey.getUsagesRemaining());

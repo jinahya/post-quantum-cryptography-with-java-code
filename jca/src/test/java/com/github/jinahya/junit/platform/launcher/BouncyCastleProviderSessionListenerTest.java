@@ -9,20 +9,25 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * Checks that {@link BouncyCastleProviderSessionListener} has registered the Bouncy Castle provider.
+ * Checks that {@link BouncyCastleProviderSessionListener} has registered the Bouncy Castle
+ * provider.
  */
 class BouncyCastleProviderSessionListenerTest {
 
     @Test
     void registered() {
+        // ------------------------------------------------------------------------------------ when
         final var provider = Security.getProvider(BouncyCastleProvider.PROVIDER_NAME);
+        // ------------------------------------------------------------------------------------ then
         assertInstanceOf(BouncyCastleProvider.class, provider);
     }
 
     @Test
     void registeredLast() {
-        // the JDK's providers keep their preference
+        // ------------------------------------------------------------------------------------ when
         final var providers = Security.getProviders();
+        // ------------------------------------------------------------------------------------ then
+        // the JDK's providers keep their preference
         assertEquals(BouncyCastleProvider.PROVIDER_NAME, providers[providers.length - 1].getName());
     }
 }

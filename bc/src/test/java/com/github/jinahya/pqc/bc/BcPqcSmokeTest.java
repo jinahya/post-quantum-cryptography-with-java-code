@@ -16,16 +16,19 @@ class BcPqcSmokeTest {
 
     @Test
     void mlKem() throws Exception {
+        // ------------------------------------------------------------------------------ when, then
         KeyPairGenerator.getInstance("ML-KEM", PROVIDER).generateKeyPair();
     }
 
     @Test
     void mlDsa() throws Exception {
+        // ------------------------------------------------------------------------------ when, then
         signAndVerify("ML-DSA");
     }
 
     @Test
     void slhDsa() throws Exception {
+        // ------------------------------------------------------------------------------ when, then
         signAndVerify("SLH-DSA");
     }
 

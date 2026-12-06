@@ -7,7 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks an element that follows FIPS 205, Stateless Hash-Based Digital Signature Standard (SLH-DSA).
+ * Marks an element that follows FIPS 205, Stateless Hash-Based Digital Signature Standard
+ * (SLH-DSA).
  *
  * @see <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a>
  */

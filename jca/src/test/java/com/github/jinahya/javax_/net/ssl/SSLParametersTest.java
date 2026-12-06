@@ -429,8 +429,8 @@ class SSLParametersTest {
     private static Path keyStorePath;
 
     /**
-     * Generates the server's key pair and a self-signed certificate (EC P-256) with the JDK's keytool.
-     * The client trusts this certificate directly.
+     * Generates the server's key pair and a self-signed certificate (EC P-256) with the JDK's
+     * keytool. The client trusts this certificate directly.
      */
     @BeforeAll
     static void generateKeyStore() throws IOException, InterruptedException {
@@ -457,12 +457,17 @@ class SSLParametersTest {
         final var trustManagerFactory = TrustManagerFactory.getInstance("PKIX");
         trustManagerFactory.init(keyStore);
         final var context = SSLContext.getInstance("TLSv1.3");
-        context.init(keyManagerFactory.getKeyManagers(), trustManagerFactory.getTrustManagers(), null);
+        context.init(
+                keyManagerFactory.getKeyManagers(),
+                trustManagerFactory.getTrustManagers(),
+                null
+        );
         return context;
     }
 
     // TLS 1.3 only, with the given key exchange group only
-    private static SSLParameters parameters(final SSLParameters parameters, final String namedGroup) {
+    private static SSLParameters parameters(final SSLParameters parameters,
+                                            final String namedGroup) {
         parameters.setProtocols(new String[] {"TLSv1.3"});
         parameters.setNamedGroups(new String[] {namedGroup});
         return parameters;
@@ -499,8 +504,8 @@ class SSLParametersTest {
     }
 
     /**
-     * The classical key exchange groups, which hybrid groups replace. Both sides allow only the given
-     * group, so a successful handshake means the group was used.
+     * The classical key exchange groups, which hybrid groups replace. Both sides allow only the
+     * given group, so a successful handshake means the group was used.
      */
     @CsvSource({
             "x25519",
@@ -510,12 +515,13 @@ class SSLParametersTest {
     })
     @ParameterizedTest
     void classical(final @Nullable String namedGroup) throws Exception {
+        // ------------------------------------------------------------------------------ when, then
         handshake(namedGroup, namedGroup);
     }
 
     /**
-     * The hybrid groups (JDK 27, JEP 527). Each combines a classical ECDHE share with an ML-KEM share;
-     * the key is safe as long as either one holds.
+     * The hybrid groups (JDK 27, JEP 527). Each combines a classical ECDHE share with an ML-KEM
+     * share; the key is safe as long as either one holds.
      */
     @CsvSource({
             "X25519MLKEM768",
@@ -524,7 +530,7 @@ class SSLParametersTest {
     })
     @ParameterizedTest
     void hybrid(final @Nullable String namedGroup) throws Exception {
-        // when, then
+        // ------------------------------------------------------------------------------ when, then
         handshake(namedGroup, namedGroup);
     }
 
@@ -532,12 +538,12 @@ class SSLParametersTest {
      * A server that allows only a hybrid group rejects a client that offers only a classical one.
      * <p>
      * The JDK ends the handshake with a fatal alert; the exact exception type (here an
-     * SSLProtocolException for an unexpected_message alert) is up to the implementation, so this checks
-     * only for an SSLException.
+     * SSLProtocolException for an unexpected_message alert) is up to the implementation, so this
+     * checks only for an SSLException.
      */
     @Test
     void hybridOnlyServerRejectsClassicalClient() {
-        // when, then
+        // ------------------------------------------------------------------------------ when, then
         assertThrows(SSLException.class, () -> handshake("X25519MLKEM768", "x25519"));
     }
 }

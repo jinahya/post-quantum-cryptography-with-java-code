@@ -60,18 +60,16 @@ class SLHDSATest {
     // Table 2. SLH-DSA parameter sets
     @FIPS205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
     void SLH_DSA(final String parameterSet, final int publicKeyLength, final int signatureLength) {
-        // given
+        // ----------------------------------------------------------------------------------- given
         final var random = new SecureRandom();
         final var keyPairGenerator = new SLHDSAKeyPairGenerator();
         keyPairGenerator.init(new SLHDSAKeyGenerationParameters(random, parameters(parameterSet)));
         final var keyPair = keyPairGenerator.generateKeyPair();
-
-        // when
+        // ------------------------------------------------------------------------------------ when
         final var signer = new SLHDSASigner();
         signer.init(true, new ParametersWithRandom(keyPair.getPrivate(), random));
         final var signature = signer.generateSignature(MESSAGE);
-
-        // then
+        // ------------------------------------------------------------------------------------ then
         final var publicKey = (SLHDSAPublicKeyParameters) keyPair.getPublic();
         assertEquals(publicKeyLength, publicKey.getEncoded().length);
         assertEquals(signatureLength, signature.length);

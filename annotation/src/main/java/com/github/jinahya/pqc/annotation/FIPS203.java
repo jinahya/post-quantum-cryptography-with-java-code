@@ -7,7 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks an element that follows FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM).
+ * Marks an element that follows FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard
+ * (ML-KEM).
  *
  * @see <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a>
  */

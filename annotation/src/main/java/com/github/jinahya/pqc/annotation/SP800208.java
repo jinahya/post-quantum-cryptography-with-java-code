@@ -7,7 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks an element that follows NIST SP 800-208, Recommendation for Stateful Hash-Based Signature Schemes (LMS/HSS, XMSS/XMSS^MT).
+ * Marks an element that follows NIST SP 800-208, Recommendation for Stateful Hash-Based Signature
+ * Schemes (LMS/HSS, XMSS/XMSS^MT).
  *
  * @see <a href="https://csrc.nist.gov/pubs/sp/800/208/final">SP 800-208</a>
  */

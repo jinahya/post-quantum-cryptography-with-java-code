@@ -78,6 +78,7 @@ class KeyAgreementTest {
     @ParameterizedTest
     void DiffieHellman(final @Nullable String provider,
                        final int keySize) throws GeneralSecurityException {
+        // ----------------------------------------------------------------------------------- given
         // The groupParams (p, g) always come from SunJCE, not from the provider under test.
         // A DH group needs a safe prime: p = 2q + 1 where both p and q are prime. Such primes are
         // rare (millions of candidates at 3072 bits), and each candidate needs a costly
@@ -85,25 +86,24 @@ class KeyAgreementTest {
         // SunJCE ships the RFC 3526 groups for 2048, 3072, and 4096 bits, so it just picks one.
         // Bouncy Castle ships one for 2048 bits only; for 3072 and 4096 bits it searches for a new
         // safe prime, which takes minutes.
-        // Taking the groupParams from SunJCE also gives the SunJCE and BC rows the same groupParams.
+        // Taking the groupParams from SunJCE also gives the SunJCE and BC rows the same
+        // groupParams.
         final var groupGenerator = KeyPairGenerator.getInstance(ALGORITHM_DIFFIE_HELLMAN, "SunJCE");
         groupGenerator.initialize(keySize);
         final var groupPair = groupGenerator.generateKeyPair();
         final var groupPublic = (DHPublicKey) groupPair.getPublic();
         final var groupParams = groupPublic.getParams();
-
         final var aliceGenerator = KeyPairGenerator.getInstance(ALGORITHM_DIFFIE_HELLMAN, provider);
         aliceGenerator.initialize(groupParams);
         final var alicePair = aliceGenerator.generateKeyPair();
-
         final var bobGenerator = KeyPairGenerator.getInstance(ALGORITHM_DIFFIE_HELLMAN, provider);
         bobGenerator.initialize(((DHPublicKey) alicePair.getPublic()).getParams());
         final var bobPair = bobGenerator.generateKeyPair();
-
-        assertArrayEquals(
-                agree(ALGORITHM_DIFFIE_HELLMAN, provider, alicePair, bobPair),
-                agree(ALGORITHM_DIFFIE_HELLMAN, provider, bobPair, alicePair)
-        );
+        // ------------------------------------------------------------------------------------ when
+        final var aliceSecret = agree(ALGORITHM_DIFFIE_HELLMAN, provider, alicePair, bobPair);
+        final var bobSecret = agree(ALGORITHM_DIFFIE_HELLMAN, provider, bobPair, alicePair);
+        // ------------------------------------------------------------------------------------ then
+        assertArrayEquals(aliceSecret, bobSecret);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -126,17 +126,15 @@ class KeyAgreementTest {
     @ParameterizedTest
     void ECDH(final @Nullable String provider,
               final @Nullable String curve) throws GeneralSecurityException {
-        // given
+        // ----------------------------------------------------------------------------------- given
         final var pairGenerator = KeyPairGenerator.getInstance(ALGORITHM_EC, provider);
         pairGenerator.initialize(new ECGenParameterSpec(curve));
         final var alicePair = pairGenerator.generateKeyPair();
         final var bobPair = pairGenerator.generateKeyPair();
-
-        // when
+        // ------------------------------------------------------------------------------------ when
         final var aliceSecret = agree(ALGORITHM_ECDH, provider, alicePair, bobPair);
         final var bobSecret = agree(ALGORITHM_ECDH, provider, bobPair, alicePair);
-
-        // then
+        // ------------------------------------------------------------------------------------ then
         assertArrayEquals(aliceSecret, bobSecret);
     }
 
@@ -153,12 +151,14 @@ class KeyAgreementTest {
     @ParameterizedTest
     void XDH(final @Nullable String provider,
              final @Nullable String algorithm) throws GeneralSecurityException {
+        // ----------------------------------------------------------------------------------- given
         final var pairGenerator = KeyPairGenerator.getInstance(algorithm, provider);
         final var alicePair = pairGenerator.generateKeyPair();
         final var bobPair = pairGenerator.generateKeyPair();
-        assertArrayEquals(
-                agree(algorithm, provider, alicePair, bobPair),
-                agree(algorithm, provider, bobPair, alicePair)
-        );
+        // ------------------------------------------------------------------------------------ when
+        final var aliceSecret = agree(algorithm, provider, alicePair, bobPair);
+        final var bobSecret = agree(algorithm, provider, bobPair, alicePair);
+        // ------------------------------------------------------------------------------------ then
+        assertArrayEquals(aliceSecret, bobSecret);
     }
 }

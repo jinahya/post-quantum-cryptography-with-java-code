@@ -22,15 +22,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.argumentSet;
 
 /**
- * Transports a secret (symmetric) key with RSA: the sender wraps the key with the receiver's public key, and the
- * receiver unwraps it with the private key.
+ * Transports a secret (symmetric) key with RSA: the sender wraps the key with the receiver's public
+ * key, and the receiver unwraps it with the private key.
  * <p>
- * The algorithms and sizes are what every implementation of the Java SE Platform must support. Each case runs with the
- * JDK's providers and with Bouncy Castle.
+ * The algorithms and sizes are what every implementation of the Java SE Platform must support. Each
+ * case runs with the JDK's providers and with Bouncy Castle.
  *
  * @see <a
- * href="https://docs.oracle.com/en/java/javase/27/docs/specs/security/standard-names.html#security-algorithm-implementation-requirements">Security
- * Algorithm Implementation Requirements</a>
+ * href="https://docs.oracle.com/en/java/javase/27/docs/specs/security/standard-names.html#security-algorithm-implementation-requirements">
+ * Security Algorithm Implementation Requirements</a>
  */
 class SymmetricKeyTest {
 
@@ -65,13 +65,13 @@ class SymmetricKeyTest {
     );
 
     static Stream<Arguments> getArgumentsStream() {
-        return PROVIDERS.stream().flatMap(p -> RSA_TRANSFORMATIONS.stream().flatMap(t -> RSA_KEY_SIZES.stream().flatMap(
-                s -> SECRET_KEYS.stream().map(k -> argumentSet(
-                        String.format("%s, %s, %d, %s(%d)", ((Arguments.ArgumentSet) p).getName(), t, s, k.get(0),
-                                      (Integer) k.get(1)),
+        return PROVIDERS.stream().flatMap(p -> RSA_TRANSFORMATIONS.stream().flatMap(
+                t -> RSA_KEY_SIZES.stream().flatMap(s -> SECRET_KEYS.stream().map(k -> argumentSet(
+                        String.format("%s, %s, %d, %s(%d)", ((Arguments.ArgumentSet) p).getName(),
+                                      t, s, k.get(0), (Integer) k.get(1)),
                         p.get()[0], t, s, k.get(0), k.get(1)
-                ))
-        )));
+                )))
+        ));
     }
 
     @MethodSource("getArgumentsStream")
@@ -82,13 +82,13 @@ class SymmetricKeyTest {
              final @Nullable String secretKeyAlgorithm,
              final int secretKeySize)
             throws GeneralSecurityException {
+        // ----------------------------------------------------------------------------------- given
         // receiver: generates an RSA key pair; publishes the public key
         final var keyPairGenerator = provider == null
                                      ? KeyPairGenerator.getInstance("RSA")
                                      : KeyPairGenerator.getInstance("RSA", provider);
         keyPairGenerator.initialize(rsaKeySize);
         final var keyPair = keyPairGenerator.generateKeyPair();
-
         // sender: generates a secret key
         final var keyGenerator = provider == null
                                  ? KeyGenerator.getInstance(secretKeyAlgorithm)
@@ -97,26 +97,26 @@ class SymmetricKeyTest {
             keyGenerator.init(secretKeySize);
         }
         final var secretKey = keyGenerator.generateKey();
-
         // sender: wraps the secret key with the receiver's public key
         final var cipher = provider == null
                            ? Cipher.getInstance(transformation)
                            : Cipher.getInstance(transformation, provider);
         cipher.init(Cipher.WRAP_MODE, keyPair.getPublic());
-
         // OAEP carries at most k - 2 * hLen - 2 bytes (RFC 8017, 7.1.1)
         final var hLen = transformation.contains("SHA-256") ? 32 : 20;
         final var maxLength = rsaKeySize / Byte.SIZE - 2 * hLen - 2;
+        // ------------------------------------------------------------------------------------ when
+        // a secret key longer than that cannot be wrapped
         if (secretKey.getEncoded().length > maxLength) {
             assertThrows(InvalidKeyException.class, () -> cipher.wrap(secretKey));
             return;
         }
         final var wrapped = cipher.wrap(secretKey);
-
         // receiver: unwraps the secret key with the private key
         cipher.init(Cipher.UNWRAP_MODE, keyPair.getPrivate());
-        final var unwrapped = (SecretKey) cipher.unwrap(wrapped, secretKeyAlgorithm, Cipher.SECRET_KEY);
-
+        final var unwrapped =
+                (SecretKey) cipher.unwrap(wrapped, secretKeyAlgorithm, Cipher.SECRET_KEY);
+        // ------------------------------------------------------------------------------------ then
         assertEquals(rsaKeySize / Byte.SIZE, wrapped.length);
         assertArrayEquals(secretKey.getEncoded(), unwrapped.getEncoded());
     }

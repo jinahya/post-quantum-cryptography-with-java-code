@@ -27,20 +27,21 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 /**
  * ML-KEM-768 between the JDK's built-in provider and Apple CryptoKit (macOS 26 or later).
  * <p>
- * The Swift side is {@code src/test/swift/MLKEM.swift}, run as a script. CryptoKit exchanges raw keys only: the
- * 1184-byte encapsulation key and the 64-byte seed. The JDK takes DER, so this test adds or removes the fixed DER
- * headers itself (RFC 9935).
+ * The Swift side is {@code src/test/swift/MLKEM.swift}, run as a script. CryptoKit exchanges raw
+ * keys only: the 1184-byte encapsulation key and the 64-byte seed. The JDK takes DER, so this test
+ * adds or removes the fixed DER headers itself (RFC 9935).
  */
 @Tag("interop")
 class SwiftMlKemInteropTest {
 
     private static final String ALGORITHM = "ML-KEM-768";
 
-    private static final Path SCRIPT = Path.of("src", "test", "swift", "MLKEM.swift").toAbsolutePath();
+    private static final Path SCRIPT =
+            Path.of("src", "test", "swift", "MLKEM.swift").toAbsolutePath();
 
     /**
-     * {@code SubjectPublicKeyInfo} up to the 1184-byte key: {@code SEQUENCE { SEQUENCE { id-alg-ml-kem-768 },
-     * BIT STRING (0 unused bits) }}.
+     * {@code SubjectPublicKeyInfo} up to the 1184-byte key:
+     * {@code SEQUENCE { SEQUENCE { id-alg-ml-kem-768 }, BIT STRING (0 unused bits) }}.
      */
     private static final byte[] SPKI_PREFIX = HexFormat.of().parseHex(
             "308204b2" + "300b" + "0609608648016503040402" + "038204a1" + "00");
@@ -65,7 +66,8 @@ class SwiftMlKemInteropTest {
     }
 
     /**
-     * Runs a command in the given directory and returns its output; fails unless it exits with {@code 0}.
+     * Runs a command in the given directory and returns its output; fails unless it exits with
+     * {@code 0}.
      */
     private static String run(final Path directory, final String... command)
             throws IOException, InterruptedException {
@@ -73,13 +75,16 @@ class SwiftMlKemInteropTest {
                 .directory(directory.toFile())
                 .redirectErrorStream(true)
                 .start();
-        final var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertTrue(process.waitFor(120, TimeUnit.SECONDS), "timed out: " + String.join(" ", command));
+        final var output = new String(process.getInputStream().readAllBytes(),
+                                      StandardCharsets.UTF_8);
+        assertTrue(process.waitFor(120, TimeUnit.SECONDS),
+                   "timed out: " + String.join(" ", command));
         assertEquals(0, process.exitValue(), () -> String.join(" ", command) + "\n" + output);
         return output;
     }
 
-    private static void swift(final Path dir, final String command) throws IOException, InterruptedException {
+    private static void swift(final Path dir, final String command)
+            throws IOException, InterruptedException {
         run(dir, "swift", SCRIPT.toString(), command, dir.toString());
     }
 
@@ -95,54 +100,73 @@ class SwiftMlKemInteropTest {
     }
 
     /**
-     * CryptoKit generates the key pair and decapsulates; the JDK encapsulates with CryptoKit's public key.
+     * CryptoKit generates the key pair and decapsulates; the JDK encapsulates with CryptoKit's
+     * public key.
      */
     @Test
     void jdkEncapsulates_swiftDecapsulates(@TempDir final Path dir) throws Exception {
+        // ----------------------------------------------------------------------------------- given
         swift(dir, "keygen");
         final var publicKey = KeyFactory.getInstance("ML-KEM").generatePublic(
-                new X509EncodedKeySpec(concat(SPKI_PREFIX, Files.readAllBytes(dir.resolve("public.raw")))));
+                new X509EncodedKeySpec(
+                        concat(SPKI_PREFIX, Files.readAllBytes(dir.resolve("public.raw")))));
+        // ------------------------------------------------------------------------------------ when
         final var encapsulated = KEM.getInstance("ML-KEM").newEncapsulator(publicKey).encapsulate();
         Files.write(dir.resolve("ciphertext"), encapsulated.encapsulation());
         swift(dir, "decap");
-        assertArrayEquals(encapsulated.key().getEncoded(), Files.readAllBytes(dir.resolve("secret")));
+        // ------------------------------------------------------------------------------------ then
+        assertArrayEquals(encapsulated.key().getEncoded(),
+                          Files.readAllBytes(dir.resolve("secret")));
     }
 
     /**
-     * The JDK generates the key pair and decapsulates; CryptoKit encapsulates with the JDK's public key.
+     * The JDK generates the key pair and decapsulates; CryptoKit encapsulates with the JDK's public
+     * key.
      */
     @Test
     void swiftEncapsulates_jdkDecapsulates(@TempDir final Path dir) throws Exception {
+        // ----------------------------------------------------------------------------------- given
         final var keyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
-        Files.write(dir.resolve("public.raw"), strip(SPKI_PREFIX, keyPair.getPublic().getEncoded()));
+        Files.write(dir.resolve("public.raw"),
+                    strip(SPKI_PREFIX, keyPair.getPublic().getEncoded()));
+        // ------------------------------------------------------------------------------------ when
         swift(dir, "encap");
         final var key = KEM.getInstance("ML-KEM").newDecapsulator(keyPair.getPrivate())
                 .decapsulate(Files.readAllBytes(dir.resolve("ciphertext")));
+        // ------------------------------------------------------------------------------------ then
         assertArrayEquals(Files.readAllBytes(dir.resolve("secret")), key.getEncoded());
     }
 
     /**
-     * Seeds cross over too: CryptoKit decapsulates with the JDK's seed, the JDK decapsulates with CryptoKit's.
-     * The JDK writes its ML-KEM private keys in the seed-only PKCS #8 form.
+     * Seeds cross over too: CryptoKit decapsulates with the JDK's seed, the JDK decapsulates with
+     * CryptoKit's. The JDK writes its ML-KEM private keys in the seed-only PKCS #8 form.
      */
     @Test
     void seedsCrossOver(@TempDir final Path dir) throws Exception {
+        // ----------------------------------------------------------------------------------- given
         final var kem = KEM.getInstance("ML-KEM");
-
         // JDK seed -> CryptoKit decapsulates
         final var keyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
-        Files.write(dir.resolve("seed.raw"), strip(PKCS8_SEED_PREFIX, keyPair.getPrivate().getEncoded()));
+        Files.write(dir.resolve("seed.raw"),
+                    strip(PKCS8_SEED_PREFIX, keyPair.getPrivate().getEncoded()));
         final var encapsulated = kem.newEncapsulator(keyPair.getPublic()).encapsulate();
         Files.write(dir.resolve("ciphertext"), encapsulated.encapsulation());
+        // ------------------------------------------------------------------------------------ when
         swift(dir, "decap");
-        assertArrayEquals(encapsulated.key().getEncoded(), Files.readAllBytes(dir.resolve("secret")));
-
+        // ------------------------------------------------------------------------------------ then
+        assertArrayEquals(encapsulated.key().getEncoded(),
+                          Files.readAllBytes(dir.resolve("secret")));
+        // ----------------------------------------------------------------------------------- given
         // CryptoKit seed -> JDK decapsulates
         swift(dir, "keygen");
         swift(dir, "encap");
         final var privateKey = KeyFactory.getInstance("ML-KEM").generatePrivate(
-                new PKCS8EncodedKeySpec(concat(PKCS8_SEED_PREFIX, Files.readAllBytes(dir.resolve("seed.raw")))));
-        final var key = kem.newDecapsulator(privateKey).decapsulate(Files.readAllBytes(dir.resolve("ciphertext")));
+                new PKCS8EncodedKeySpec(
+                        concat(PKCS8_SEED_PREFIX, Files.readAllBytes(dir.resolve("seed.raw")))));
+        // ------------------------------------------------------------------------------------ when
+        final var key = kem.newDecapsulator(privateKey)
+                .decapsulate(Files.readAllBytes(dir.resolve("ciphertext")));
+        // ------------------------------------------------------------------------------------ then
         assertArrayEquals(Files.readAllBytes(dir.resolve("secret")), key.getEncoded());
     }
 }

@@ -1,24 +1,17 @@
 package com.github.jinahya.org_.bouncycastle.crypto.kems;
 
-import com.github.jinahya.pqc.annotation.CNSA20;
-import com.github.jinahya.pqc.annotation.FIPS203;
-import org.bouncycastle.crypto.kems.MLKEMExtractor;
-import org.bouncycastle.crypto.kems.MLKEMGenerator;
-import org.bouncycastle.crypto.params.MLKEMKeyGenerationParameters;
-import org.bouncycastle.crypto.generators.MLKEMKeyPairGenerator;
-import org.bouncycastle.crypto.params.MLKEMParameters;
-import org.bouncycastle.crypto.params.MLKEMPrivateKeyParameters;
-import org.bouncycastle.crypto.params.MLKEMPublicKeyParameters;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import com.github.jinahya.pqc.annotation.*;
+import org.bouncycastle.crypto.generators.*;
+import org.bouncycastle.crypto.kems.*;
+import org.bouncycastle.crypto.params.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.*;
+import org.junit.jupiter.params.provider.*;
 
-import java.security.SecureRandom;
-import java.util.Arrays;
+import java.security.*;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * ML-KEM with Bouncy Castle's own (lightweight) API, without the JCA.
@@ -35,8 +28,8 @@ class MLKEMTest {
     }
 
     /**
-     * Alice generates a key pair, Bob encapsulates a secret with her public key, and Alice decapsulates
-     * the ciphertext with her private key.
+     * Alice generates a key pair, Bob encapsulates a secret with her public key, and Alice
+     * decapsulates the ciphertext with her private key.
      */
     @CsvSource({
             "ML-KEM-512,   800,  768",
@@ -46,8 +39,9 @@ class MLKEMTest {
     @ParameterizedTest
     // Table 3. Sizes (in bytes) of keys and ciphertexts of ML-KEM
     @FIPS203("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=48")
-    void ML_KEM(final String parameterSet, final int encapsulationKeyLength, final int ciphertextLength) {
-        // given
+    void ML_KEM(final String parameterSet, final int encapsulationKeyLength,
+                final int ciphertextLength) {
+        // ----------------------------------------------------------------------------------- given
         // Alice: generates a key pair
         final var random = new SecureRandom();
         final var keyPairGenerator = new MLKEMKeyPairGenerator();
@@ -55,16 +49,14 @@ class MLKEMTest {
         final var alicePair = keyPairGenerator.generateKeyPair();
         final var alicePublic = (MLKEMPublicKeyParameters) alicePair.getPublic();
         final var alicePrivate = (MLKEMPrivateKeyParameters) alicePair.getPrivate();
-
-        // when
+        // ------------------------------------------------------------------------------------ when
         // Bob: encapsulates a secret with Alice's public key; sends the ciphertext
         final var encapsulated = new MLKEMGenerator(random).generateEncapsulated(alicePublic);
         final var bobSecret = encapsulated.getSecret();
         final var ciphertext = encapsulated.getEncapsulation();
         // Alice: decapsulates the ciphertext with her private key
         final var aliceSecret = new MLKEMExtractor(alicePrivate).extractSecret(ciphertext);
-
-        // then
+        // ------------------------------------------------------------------------------------ then
         assertEquals(encapsulationKeyLength, alicePublic.getEncoded().length);
         assertEquals(ciphertextLength, ciphertext.length);
         assertEquals(32, bobSecret.length);
@@ -72,27 +64,27 @@ class MLKEMTest {
     }
 
     /**
-     * A changed ciphertext doesn't fail; the decapsulation returns a different secret
-     * (implicit rejection).
+     * A changed ciphertext doesn't fail; the decapsulation returns a different secret (implicit
+     * rejection).
      */
     @Test
     @FIPS203
     @CNSA20
     void ML_KEM_1024_implicitRejection() {
-        // given
+        // ----------------------------------------------------------------------------------- given
         final var random = new SecureRandom();
         final var keyPairGenerator = new MLKEMKeyPairGenerator();
-        keyPairGenerator.init(new MLKEMKeyGenerationParameters(random, MLKEMParameters.ml_kem_1024));
+        keyPairGenerator.init(
+                new MLKEMKeyGenerationParameters(random, MLKEMParameters.ml_kem_1024));
         final var alicePair = keyPairGenerator.generateKeyPair();
-        final var encapsulated = new MLKEMGenerator(random).generateEncapsulated(alicePair.getPublic());
+        final var encapsulated =
+                new MLKEMGenerator(random).generateEncapsulated(alicePair.getPublic());
         final var changed = encapsulated.getEncapsulation().clone();
         changed[0] ^= 1;
-
-        // when
+        // ------------------------------------------------------------------------------------ when
         final var alicePrivate = (MLKEMPrivateKeyParameters) alicePair.getPrivate();
         final var aliceSecret = new MLKEMExtractor(alicePrivate).extractSecret(changed);
-
-        // then
+        // ------------------------------------------------------------------------------------ then
         assertEquals(32, aliceSecret.length);
         assertFalse(Arrays.equals(encapsulated.getSecret(), aliceSecret));
     }
