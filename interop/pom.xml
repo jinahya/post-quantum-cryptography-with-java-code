@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.github.jinahya</groupId>
+    <artifactId>post-quantum-cryptography-with-java-code</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+  </parent>
+
+  <!--
+    Interoperability between the JDK's built-in provider and other languages/tools.
+    The Java side uses the JDK provider only. External tools (openssl, go, node, dotnet) are run with
+    ProcessBuilder; a test is skipped when its tool is missing or too old. Programs for the other
+    languages live in src/test/<lang>.
+  -->
+  <artifactId>post-quantum-cryptography-with-java-code-interop</artifactId>
+</project>

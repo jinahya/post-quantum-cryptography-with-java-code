@@ -1,5 +1,6 @@
 package com.github.jinahya.javax_.net.ssl;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -508,7 +509,7 @@ class SSLParametersTest {
             "ffdhe2048"
     })
     @ParameterizedTest
-    void classical(final String namedGroup) throws Exception {
+    void classical(final @Nullable String namedGroup) throws Exception {
         handshake(namedGroup, namedGroup);
     }
 
@@ -522,7 +523,8 @@ class SSLParametersTest {
             "SecP384r1MLKEM1024"
     })
     @ParameterizedTest
-    void hybrid(final String namedGroup) throws Exception {
+    void hybrid(final @Nullable String namedGroup) throws Exception {
+        // when, then
         handshake(namedGroup, namedGroup);
     }
 
@@ -535,6 +537,7 @@ class SSLParametersTest {
      */
     @Test
     void hybridOnlyServerRejectsClassicalClient() {
+        // when, then
         assertThrows(SSLException.class, () -> handshake("X25519MLKEM768", "x25519"));
     }
 }

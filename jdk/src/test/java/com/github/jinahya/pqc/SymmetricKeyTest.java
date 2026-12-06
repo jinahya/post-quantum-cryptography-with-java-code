@@ -1,5 +1,6 @@
 package com.github.jinahya.pqc;
 
+import org.jspecify.annotations.Nullable;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -75,8 +76,11 @@ class SymmetricKeyTest {
 
     @MethodSource("getArgumentsStream")
     @ParameterizedTest
-    void RSA(final Provider provider, final String transformation, final int rsaKeySize,
-             final String secretKeyAlgorithm, final int secretKeySize)
+    void RSA(final @Nullable Provider provider,
+             final @Nullable String transformation,
+             final int rsaKeySize,
+             final @Nullable String secretKeyAlgorithm,
+             final int secretKeySize)
             throws GeneralSecurityException {
         // receiver: generates an RSA key pair; publishes the public key
         final var keyPairGenerator = provider == null

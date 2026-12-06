@@ -7,10 +7,12 @@ import org.junit.platform.launcher.LauncherSessionListener;
 import java.security.Security;
 
 /**
- * Registers the Bouncy Castle provider once before any test runs, and removes it after all tests have run.
+ * Registers the Bouncy Castle provider once before any test runs, and removes it after all tests
+ * have run.
  * <p>
- * Registered in {@code META-INF/services/org.junit.platform.launcher.LauncherSessionListener}, so it applies to every
- * run: Maven Surefire, the IDE, and a single class with {@code -Dtest=...}.
+ * Registered in
+ * {@code META-INF/services/org.junit.platform.launcher.LauncherSessionListener}, so it applies to
+ * every run: Maven Surefire, the IDE, and a single class with {@code -Dtest=...}.
  */
 public class BouncyCastleProviderSessionListener implements LauncherSessionListener {
 

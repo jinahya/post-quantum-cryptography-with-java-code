@@ -1,5 +1,6 @@
 package com.github.jinahya.javax_.crypto;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.params.*;
 import org.junit.jupiter.params.provider.*;
 
@@ -75,7 +76,8 @@ class KeyAgreementTest {
             "BC,     4096"
     })
     @ParameterizedTest
-    void DiffieHellman(final String provider, final int keySize) throws GeneralSecurityException {
+    void DiffieHellman(final @Nullable String provider,
+                       final int keySize) throws GeneralSecurityException {
         // The groupParams (p, g) always come from SunJCE, not from the provider under test.
         // A DH group needs a safe prime: p = 2q + 1 where both p and q are prime. Such primes are
         // rare (millions of candidates at 3072 bits), and each candidate needs a costly
@@ -122,15 +124,20 @@ class KeyAgreementTest {
             "BC,    secp521r1"
     })
     @ParameterizedTest
-    void ECDH(final String provider, final String curve) throws GeneralSecurityException {
+    void ECDH(final @Nullable String provider,
+              final @Nullable String curve) throws GeneralSecurityException {
+        // given
         final var pairGenerator = KeyPairGenerator.getInstance(ALGORITHM_EC, provider);
         pairGenerator.initialize(new ECGenParameterSpec(curve));
         final var alicePair = pairGenerator.generateKeyPair();
         final var bobPair = pairGenerator.generateKeyPair();
-        assertArrayEquals(
-                agree(ALGORITHM_ECDH, provider, alicePair, bobPair),
-                agree(ALGORITHM_ECDH, provider, bobPair, alicePair)
-        );
+
+        // when
+        final var aliceSecret = agree(ALGORITHM_ECDH, provider, alicePair, bobPair);
+        final var bobSecret = agree(ALGORITHM_ECDH, provider, bobPair, alicePair);
+
+        // then
+        assertArrayEquals(aliceSecret, bobSecret);
     }
 
     /**
@@ -144,7 +151,8 @@ class KeyAgreementTest {
             "BC,    X448"
     })
     @ParameterizedTest
-    void XDH(final String provider, final String algorithm) throws GeneralSecurityException {
+    void XDH(final @Nullable String provider,
+             final @Nullable String algorithm) throws GeneralSecurityException {
         final var pairGenerator = KeyPairGenerator.getInstance(algorithm, provider);
         final var alicePair = pairGenerator.generateKeyPair();
         final var bobPair = pairGenerator.generateKeyPair();

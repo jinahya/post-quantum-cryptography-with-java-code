@@ -19,6 +19,8 @@
     <module>jdk</module>
     <!-- Bouncy Castle LTS (bcprov-lts8on), used through the JCA -->
     <module>bc</module>
+    <!-- the JDK provider against other languages and tools; tests skip when a tool is missing -->
+    <module>interop</module>
   </modules>
 
   <properties>

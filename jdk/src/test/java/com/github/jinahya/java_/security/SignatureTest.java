@@ -1,8 +1,9 @@
 package com.github.jinahya.java_.security;
 
-import com.github.jinahya.pqc.annotation.Fips204;
-import com.github.jinahya.pqc.annotation.Fips205;
-import com.github.jinahya.pqc.annotation.Sp800208;
+import org.jspecify.annotations.Nullable;
+import com.github.jinahya.pqc.annotation.FIPS204;
+import com.github.jinahya.pqc.annotation.FIPS205;
+import com.github.jinahya.pqc.annotation.SP800208;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -147,7 +148,7 @@ class SignatureTest {
             "BC,         3072, SHA384withRSA"
     })
     @ParameterizedTest
-    void RSA(final String provider, final int keySize, final String algorithm)
+    void RSA(final @Nullable String provider, final int keySize, final @Nullable String algorithm)
             throws GeneralSecurityException {
         final var keyPairGenerator = KeyPairGenerator.getInstance("RSA", provider);
         keyPairGenerator.initialize(keySize);
@@ -166,7 +167,7 @@ class SignatureTest {
             "BC,         3072"
     })
     @ParameterizedTest
-    void RSASSA_PSS(final String provider, final int keySize) throws GeneralSecurityException {
+    void RSASSA_PSS(final @Nullable String provider, final int keySize) throws GeneralSecurityException {
         final var keyPairGenerator = KeyPairGenerator.getInstance("RSASSA-PSS", provider);
         keyPairGenerator.initialize(keySize);
         final var keyPair = keyPairGenerator.generateKeyPair();
@@ -188,12 +189,16 @@ class SignatureTest {
             "BC,    secp384r1, SHA384withECDSA"
     })
     @ParameterizedTest
-    void ECDSA(final String provider, final String curve, final String algorithm)
+    void ECDSA(final @Nullable String provider,
+               final @Nullable String curve,
+               final @Nullable String algorithm)
             throws GeneralSecurityException {
+        // given
         final var keyPairGenerator = KeyPairGenerator.getInstance("EC", provider);
         keyPairGenerator.initialize(new ECGenParameterSpec(curve));
         final var keyPair = keyPairGenerator.generateKeyPair();
 
+        // when, then
         signAndVerify(Signature.getInstance(algorithm, provider), keyPair);
     }
 
@@ -207,7 +212,9 @@ class SignatureTest {
             "BC,    Ed448,   114"
     })
     @ParameterizedTest
-    void EdDSA(final String provider, final String algorithm, final int signatureLength)
+    void EdDSA(final @Nullable String provider,
+               final @Nullable String algorithm,
+               final int signatureLength)
             throws GeneralSecurityException {
         final var keyPair = KeyPairGenerator.getInstance(algorithm, provider).generateKeyPair();
 
@@ -225,7 +232,7 @@ class SignatureTest {
             "SUN, 2048, SHA256withDSA"
     })
     @ParameterizedTest
-    void DSA(final String provider, final int keySize, final String algorithm)
+    void DSA(final @Nullable String provider, final int keySize, final @Nullable String algorithm)
             throws GeneralSecurityException {
         final var keyPairGenerator = KeyPairGenerator.getInstance("DSA", provider);
         keyPairGenerator.initialize(keySize);
@@ -249,13 +256,20 @@ class SignatureTest {
             "BC,  ML-DSA-87, 4627"
     })
     @ParameterizedTest
-    @Fips204("Table 2")
-    void ML_DSA(final String provider, final String parameterSet, final int signatureLength)
+    // Table 2. Sizes (in bytes) of keys and signatures of ML-DSA
+    @FIPS204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
+    void ML_DSA(final @Nullable String provider,
+                final @Nullable String parameterSet,
+                final int signatureLength)
             throws GeneralSecurityException {
+        // given
         final var keyPair = KeyPairGenerator.getInstance(parameterSet, provider).generateKeyPair();
 
+        // when
         // "ML-DSA" accepts a key of any parameter set
         final var signed = signAndVerify(Signature.getInstance("ML-DSA", provider), keyPair);
+
+        // then
         assertEquals(signatureLength, signed.length);
     }
 
@@ -281,12 +295,19 @@ class SignatureTest {
             "BC, SLH-DSA-SHAKE-256F, 49856"
     })
     @ParameterizedTest
-    @Fips205("Table 2")
-    void SLH_DSA(final String provider, final String parameterSet, final int signatureLength)
+    // Table 2. SLH-DSA parameter sets
+    @FIPS205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
+    void SLH_DSA(final @Nullable String provider,
+                 final @Nullable String parameterSet,
+                 final int signatureLength)
             throws GeneralSecurityException {
+        // given
         final var keyPair = KeyPairGenerator.getInstance(parameterSet, provider).generateKeyPair();
 
+        // when
         final var signed = signAndVerify(Signature.getInstance("SLH-DSA", provider), keyPair);
+
+        // then
         assertEquals(signatureLength, signed.length);
     }
 
@@ -294,10 +315,12 @@ class SignatureTest {
      * The JDK has no SLH-DSA: the SUN provider, which has ML-DSA and HSS/LMS, has no SLH-DSA.
      */
     @Test
-    @Fips205
+    @FIPS205
     void SLH_DSA_notInJdk() {
+        // when, then
         assertThrows(NoSuchAlgorithmException.class, () -> Signature.getInstance("SLH-DSA", "SUN"));
-        assertThrows(NoSuchAlgorithmException.class, () -> KeyPairGenerator.getInstance("SLH-DSA", "SUN"));
+        assertThrows(NoSuchAlgorithmException.class,
+                     () -> KeyPairGenerator.getInstance("SLH-DSA", "SUN"));
     }
 
     /**
@@ -308,8 +331,9 @@ class SignatureTest {
      * JDK verifies, after reading Bouncy Castle's public key from its X.509 encoding.
      */
     @Test
-    @Sp800208
+    @SP800208
     void HSS_LMS() throws GeneralSecurityException {
+        // given
         // signer (Bouncy Castle): generates a key pair with the default parameters; signs
         final var keyPair = KeyPairGenerator.getInstance("LMS", "BC").generateKeyPair();
         final var signer = Signature.getInstance("LMS", "BC");
@@ -317,21 +341,26 @@ class SignatureTest {
         signer.update(MESSAGE);
         final var signed = signer.sign();
 
+        // when
         // verifier (JDK): reads the public key; verifies
         final var publicKey = KeyFactory.getInstance("HSS/LMS", "SUN")
                 .generatePublic(new X509EncodedKeySpec(keyPair.getPublic().getEncoded()));
         final var verifier = Signature.getInstance("HSS/LMS", "SUN");
         verifier.initVerify(publicKey);
         verifier.update(MESSAGE);
-        assertTrue(verifier.verify(signed));
+        final var verified = verifier.verify(signed);
+
+        // then
+        assertTrue(verified);
     }
 
     /**
      * The JDK cannot generate HSS/LMS keys, so it cannot sign.
      */
     @Test
-    @Sp800208
+    @SP800208
     void HSS_LMS_notGeneratedInJdk() {
-        assertThrows(NoSuchAlgorithmException.class, () -> KeyPairGenerator.getInstance("HSS/LMS", "SUN"));
+        assertThrows(NoSuchAlgorithmException.class,
+                     () -> KeyPairGenerator.getInstance("HSS/LMS", "SUN"));
     }
 }

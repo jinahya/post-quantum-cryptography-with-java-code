@@ -1,5 +1,6 @@
 package com.github.jinahya.javax_.crypto;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -104,28 +105,32 @@ class CipherTest {
             "BC,         BC,     4096"
     })
     @ParameterizedTest
-    void RSA_OAEP(final String keyPairProvider, final String cipherProvider, final int keySize)
+    void RSA_OAEP(final @Nullable String keyPairProvider,
+                  final @Nullable String cipherProvider,
+                  final int keySize)
             throws GeneralSecurityException {
+        // given
         final var transformation = "RSA/ECB/OAEPWithSHA-256AndMGF1Padding";
-
         // receiver: generates an RSA key pair; publishes the public key
         final var keyPairGenerator = KeyPairGenerator.getInstance("RSA", keyPairProvider);
         keyPairGenerator.initialize(keySize);
         final var receiverKeyPair = keyPairGenerator.generateKeyPair();
-
-        // sender: generates an AES-256 key; wraps it with the receiver's public key
+        // sender: generates an AES-256 key
         final var keyGenerator = KeyGenerator.getInstance("AES", cipherProvider);
         keyGenerator.init(256);
         final var secretKey = keyGenerator.generateKey();
+
+        // when
+        // sender: wraps the secret key with the receiver's public key
         final var wrapCipher = Cipher.getInstance(transformation, cipherProvider);
         wrapCipher.init(Cipher.WRAP_MODE, receiverKeyPair.getPublic());
         final var wrapped = wrapCipher.wrap(secretKey);
-
         // receiver: unwraps the secret key with the private key
         final var unwrapCipher = Cipher.getInstance(transformation, cipherProvider);
         unwrapCipher.init(Cipher.UNWRAP_MODE, receiverKeyPair.getPrivate());
         final var unwrapped = unwrapCipher.unwrap(wrapped, "AES", Cipher.SECRET_KEY);
 
+        // then
         // the wrapped key is as long as the RSA modulus
         assertEquals(keySize / Byte.SIZE, wrapped.length);
         assertArrayEquals(secretKey.getEncoded(), unwrapped.getEncoded());

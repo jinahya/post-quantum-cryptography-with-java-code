@@ -14,10 +14,10 @@ import java.lang.annotation.Target;
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD, ElementType.FIELD})
-public @interface Fips203 {
+public @interface FIPS203 {
 
     /**
-     * A note, such as the section or table the element relies on.
+     * A note, such as a link to the section or table the element relies on.
      *
      * @return the note; empty by default.
      */
