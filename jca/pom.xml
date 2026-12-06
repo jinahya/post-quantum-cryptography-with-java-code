@@ -13,6 +13,13 @@
   <artifactId>post-quantum-cryptography-with-java-code-jca</artifactId>
 
   <dependencies>
+    <!-- the marker annotations; test scope, only the tests use them -->
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>post-quantum-cryptography-with-java-code-annotation</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
     <!-- version comes from bc-lts8on-bom; for comparing with the JDK's providers -->
     <dependency>
       <groupId>org.bouncycastle</groupId>
