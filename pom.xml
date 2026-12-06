@@ -17,23 +17,14 @@
   <modules>
     <!-- the JDK's built-in provider only -->
     <module>jdk</module>
-    <!-- Bouncy Castle, general release (bcprov-jdk18on) -->
+    <!-- Bouncy Castle LTS (bcprov-lts8on), used through the JCA -->
     <module>bc</module>
-    <!-- Bouncy Castle FIPS (bc-fips); must not share a classpath with the general release -->
-    <module>bc-fips</module>
   </modules>
 
   <properties>
     <maven.compiler.release>27</maven.compiler.release>
-    <!-- general release; managed via its BOM -->
-    <version.bc>1.87</version.bc>
-    <!-- BC-FJA 2.1.x: FIPS 140-3 Level 1, interim CMVP certificate #4943 -->
-    <version.bc-fips>2.1.3</version.bc-fips>
-    <!-- ML-KEM / ML-DSA / SLH-DSA for the BCFIPS provider; NOT covered by #4943 -->
-    <version.bcpqc-fips>2.1.1</version.bcpqc-fips>
-    <version.bcutil-fips>2.1.8</version.bcutil-fips>
-    <version.bcpkix-fips>2.1.13</version.bcpkix-fips>
-    <version.bctls-fips>2.1.25</version.bctls-fips>
+    <!-- Bouncy Castle LTS; managed via its BOM -->
+    <version.bc-lts>2.73.14</version.bc-lts>
     <version.junit>6.1.3</version.junit>
   </properties>
 
@@ -41,36 +32,10 @@
     <dependencies>
       <dependency>
         <groupId>org.bouncycastle</groupId>
-        <artifactId>bc-jdk18on-bom</artifactId>
-        <version>${version.bc}</version>
+        <artifactId>bc-lts8on-bom</artifactId>
+        <version>${version.bc-lts}</version>
         <type>pom</type>
         <scope>import</scope>
-      </dependency>
-      <!-- no BOM is published for the FIPS line -->
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bc-fips</artifactId>
-        <version>${version.bc-fips}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bcpqc-fips</artifactId>
-        <version>${version.bcpqc-fips}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bcutil-fips</artifactId>
-        <version>${version.bcutil-fips}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bcpkix-fips</artifactId>
-        <version>${version.bcpkix-fips}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bctls-fips</artifactId>
-        <version>${version.bctls-fips}</version>
       </dependency>
       <dependency>
         <groupId>org.junit</groupId>
