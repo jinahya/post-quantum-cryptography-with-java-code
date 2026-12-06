@@ -1,29 +1,19 @@
 package com.github.jinahya.pqc.interop;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.*;
 
-import javax.crypto.KEM;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.security.KeyFactory;
-import java.security.KeyPairGenerator;
-import java.security.spec.PKCS8EncodedKeySpec;
-import java.security.spec.X509EncodedKeySpec;
-import java.util.Arrays;
-import java.util.HexFormat;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
+import javax.crypto.*;
+import java.io.*;
+import java.nio.charset.*;
+import java.nio.file.*;
+import java.security.*;
+import java.security.spec.*;
+import java.util.*;
+import java.util.concurrent.*;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.*;
 
 /**
  * ML-KEM-768 between the JDK's built-in provider and Apple CryptoKit (macOS 26 or later).
@@ -48,8 +38,8 @@ class SwiftMlKemInteropTest {
             "308204b2" + "300b" + "0609608648016503040402" + "038204a1" + "00");
 
     /**
-     * PKCS #8 {@code OneAsymmetricKey} up to the 64-byte seed: {@code SEQUENCE { INTEGER 0,
-     * SEQUENCE { id-alg-ml-kem-768 }, OCTET STRING { [0] seed } }}.
+     * PKCS #8 {@code OneAsymmetricKey} up to the 64-byte seed:
+     * {@code SEQUENCE { INTEGER 0, SEQUENCE { id-alg-ml-kem-768 }, OCTET STRING { [0] seed } }}.
      */
     private static final byte[] PKCS8_SEED_PREFIX = HexFormat.of().parseHex(
             "3054" + "020100" + "300b" + "0609608648016503040402" + "0442" + "8040");

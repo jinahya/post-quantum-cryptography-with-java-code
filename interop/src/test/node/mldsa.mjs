@@ -11,24 +11,32 @@ const [command, dir] = process.argv.slice(2);
 const file = (name) => path.join(dir, name);
 
 switch (command) {
-  case 'keygen': {
-    const { publicKey, privateKey } = crypto.generateKeyPairSync('ml-dsa-65');
-    fs.writeFileSync(file('public.der'), publicKey.export({ format: 'der', type: 'spki' }));
-    fs.writeFileSync(file('private.der'), privateKey.export({ format: 'der', type: 'pkcs8' }));
-    break;
-  }
-  case 'sign': {
-    const privateKey = crypto.createPrivateKey({ key: fs.readFileSync(file('private.der')), format: 'der', type: 'pkcs8' });
-    fs.writeFileSync(file('signature'), crypto.sign(null, fs.readFileSync(file('message')), privateKey));
-    break;
-  }
-  case 'verify': {
-    const publicKey = crypto.createPublicKey({ key: fs.readFileSync(file('public.der')), format: 'der', type: 'spki' });
-    const verified = crypto.verify(null, fs.readFileSync(file('message')), publicKey, fs.readFileSync(file('signature')));
-    console.log(verified ? 'verified' : 'not verified');
-    process.exit(verified ? 0 : 1);
-  }
-  default:
-    console.error(`unknown command: ${command}`);
-    process.exit(2);
+    case 'keygen': {
+        const {publicKey, privateKey} = crypto.generateKeyPairSync('ml-dsa-65');
+        fs.writeFileSync(file('public.der'), publicKey.export({format: 'der', type: 'spki'}));
+        fs.writeFileSync(file('private.der'), privateKey.export({format: 'der', type: 'pkcs8'}));
+        break;
+    }
+    case 'sign': {
+        const privateKey = crypto.createPrivateKey({
+            key: fs.readFileSync(file('private.der')),
+            format: 'der',
+            type: 'pkcs8'
+        });
+        fs.writeFileSync(file('signature'), crypto.sign(null, fs.readFileSync(file('message')), privateKey));
+        break;
+    }
+    case 'verify': {
+        const publicKey = crypto.createPublicKey({
+            key: fs.readFileSync(file('public.der')),
+            format: 'der',
+            type: 'spki'
+        });
+        const verified = crypto.verify(null, fs.readFileSync(file('message')), publicKey, fs.readFileSync(file('signature')));
+        console.log(verified ? 'verified' : 'not verified');
+        process.exit(verified ? 0 : 1);
+    }
+    default:
+        console.error(`unknown command: ${command}`);
+        process.exit(2);
 }

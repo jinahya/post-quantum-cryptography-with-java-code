@@ -1,13 +1,11 @@
 package com.github.jinahya.junit.platform.launcher;
 
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.bouncycastle.jce.provider.*;
+import org.junit.jupiter.api.*;
 
-import java.security.Security;
+import java.security.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Checks that {@link BouncyCastleProviderSessionListener} has registered the Bouncy Castle

@@ -1,13 +1,10 @@
 package com.github.jinahya.pqc.annotation;
 
-import java.lang.annotation.Documented;
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+import java.lang.annotation.*;
 
 /**
- * Marks an element that follows FIPS 204, Module-Lattice-Based Digital Signature Standard (ML-DSA).
+ * Marks an element that follows FIPS 204, Module-Lattice-Based Digital Signature Standard
+ * (ML-DSA).
  *
  * @see <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a>
  */

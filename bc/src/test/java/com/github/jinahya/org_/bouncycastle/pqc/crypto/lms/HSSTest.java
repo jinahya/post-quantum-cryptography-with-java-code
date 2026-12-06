@@ -2,7 +2,7 @@ package com.github.jinahya.org_.bouncycastle.pqc.crypto.lms;
 
 import com.github.jinahya.pqc.annotation.*;
 import org.bouncycastle.pqc.crypto.lms.*;
-import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.*;
 import org.junit.jupiter.params.provider.*;
 
