@@ -11,4 +11,19 @@
   </parent>
 
   <artifactId>post-quantum-cryptography-with-java-code-jdk</artifactId>
+
+  <dependencies>
+    <!-- version comes from bc-lts8on-bom; for comparing with the JDK's providers -->
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-lts8on</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- version comes from junit-bom; for LauncherSessionListener -->
+    <dependency>
+      <groupId>org.junit.platform</groupId>
+      <artifactId>junit-platform-launcher</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
 </project>

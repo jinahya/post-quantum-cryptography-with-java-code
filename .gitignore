@@ -28,7 +28,7 @@ buildNumber.properties
 
 
 
-.idea/
+.idea/*
 !.idea/codeStyles
 *.iml
 .DS_Store
