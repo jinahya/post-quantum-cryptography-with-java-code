@@ -30,6 +30,10 @@ class MLDSAJcaInteropTest {
 
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
+    /**
+     * Returns Bouncy Castle's parameters for the ML-DSA parameter set of the given name, such as
+     * {@code "ML-DSA-65"}.
+     */
     private static MLDSAParameters parameters(final String parameterSet) {
         return switch (parameterSet) {
             case "ML-DSA-44" -> MLDSAParameters.ml_dsa_44;
@@ -39,6 +43,10 @@ class MLDSAJcaInteropTest {
         };
     }
 
+    /**
+     * Returns the JCA provider of the given name: a new Bouncy Castle provider for {@code "BC"}, or
+     * the registered provider of that name otherwise.
+     */
     private static Provider provider(final String name) {
         return switch (name) {
             case "BC" -> new BouncyCastleProvider();

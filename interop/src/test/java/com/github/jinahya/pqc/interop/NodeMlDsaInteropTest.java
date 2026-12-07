@@ -33,6 +33,9 @@ class NodeMlDsaInteropTest {
 
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
+    /**
+     * Skips the tests unless Node.js 24.6 or later is installed.
+     */
     @BeforeAll
     static void assumeNode() {
         final String version;
@@ -68,6 +71,10 @@ class NodeMlDsaInteropTest {
         return output;
     }
 
+    /**
+     * Runs {@link #SCRIPT} with {@code node}, passing the given command and directory; the script
+     * reads and writes its files in that directory.
+     */
     private static void node(final Path dir, final String command)
             throws IOException, InterruptedException {
         run(dir, "node", SCRIPT.toString(), command, dir.toString());

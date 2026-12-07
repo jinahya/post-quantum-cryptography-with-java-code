@@ -36,6 +36,9 @@ class OpenSslTlsHybridInteropTest {
 
     private static final char[] PASSWORD = "changeit".toCharArray();
 
+    /**
+     * Skips the tests unless OpenSSL 3.5 or later is installed.
+     */
     @BeforeAll
     static void assumeOpenSsl() {
         final String version;

@@ -29,6 +29,10 @@ class SLHDSAJcaInteropTest {
 
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
+    /**
+     * Returns Bouncy Castle's parameters for the SLH-DSA parameter set of the given name, such as
+     * {@code "SLH-DSA-SHA2-128F"}.
+     */
     private static SLHDSAParameters parameters(final String parameterSet) {
         return switch (parameterSet) {
             case "SLH-DSA-SHA2-128F" -> SLHDSAParameters.sha2_128f;

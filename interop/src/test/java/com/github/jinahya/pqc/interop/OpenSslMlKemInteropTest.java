@@ -29,6 +29,9 @@ class OpenSslMlKemInteropTest {
 
     private static final String ALGORITHM_ML_KEM_768 = "ML-KEM-768";
 
+    /**
+     * Skips the tests unless OpenSSL 3.5 or later is installed.
+     */
     @BeforeAll
     static void assumeOpenSsl() {
         final String version;

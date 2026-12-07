@@ -47,6 +47,9 @@ class SwiftMlDsaInteropTest {
     private static final byte[] PKCS8_SEED_PREFIX = HexFormat.of().parseHex(
             "3034" + "020100" + "300b" + "0609608648016503040312" + "0422" + "8020");
 
+    /**
+     * Skips the tests unless this is macOS 26 or later and {@code swift} runs.
+     */
     @BeforeAll
     static void assumeSwift() {
         assumeTrue(System.getProperty("os.name").startsWith("Mac"), "macOS required");
@@ -77,6 +80,10 @@ class SwiftMlDsaInteropTest {
         return output;
     }
 
+    /**
+     * Runs {@link #SCRIPT} with {@code swift}, passing the given command and directory; the script
+     * reads and writes its files in that directory.
+     */
     private static void swift(final Path dir, final String command)
             throws IOException, InterruptedException {
         run(dir, "swift", SCRIPT.toString(), command, dir.toString());

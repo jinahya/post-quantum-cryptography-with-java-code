@@ -29,6 +29,9 @@ class OpenSslMlDsaInteropTest {
 
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
+    /**
+     * Skips the tests unless OpenSSL 3.5 or later is installed.
+     */
     @BeforeAll
     static void assumeOpenSsl() {
         final String version;

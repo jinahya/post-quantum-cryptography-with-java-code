@@ -47,6 +47,9 @@ class GoMlKemInteropTest {
     private static final byte[] PKCS8_SEED_PREFIX = HexFormat.of().parseHex(
             "3054" + "020100" + "300b" + "0609608648016503040402" + "0442" + "8040");
 
+    /**
+     * Skips the tests unless Go 1.24 or later is installed.
+     */
     @BeforeAll
     static void assumeGo() {
         final String version;
@@ -82,6 +85,10 @@ class GoMlKemInteropTest {
         return output;
     }
 
+    /**
+     * Runs {@link #SCRIPT} with {@code go run}, passing the given command and directory; the script
+     * reads and writes its files in that directory.
+     */
     private static void go(final Path dir, final String command)
             throws IOException, InterruptedException {
         run(dir, "go", "run", SCRIPT.toString(), command, dir.toString());

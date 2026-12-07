@@ -34,6 +34,9 @@ class GoMlDsaInteropTest {
 
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
+    /**
+     * Skips the tests unless Go 1.27 or later is installed.
+     */
     @BeforeAll
     static void assumeGo() {
         final String version;
@@ -69,6 +72,10 @@ class GoMlDsaInteropTest {
         return output;
     }
 
+    /**
+     * Runs {@link #SCRIPT} with {@code go run}, passing the given command and directory; the script
+     * reads and writes its files in that directory.
+     */
     private static void go(final Path dir, final String command)
             throws IOException, InterruptedException {
         run(dir, "go", "run", SCRIPT.toString(), command, dir.toString());

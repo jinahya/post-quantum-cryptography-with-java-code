@@ -14,12 +14,18 @@ import java.security.*;
  */
 public class BouncyCastleProviderSessionListener implements LauncherSessionListener {
 
+    /**
+     * Adds the Bouncy Castle provider at the end of the provider list.
+     */
     @Override
     public void launcherSessionOpened(final LauncherSession session) {
         // appended at the end; the JDK's providers keep their preference
         Security.addProvider(new BouncyCastleProvider());
     }
 
+    /**
+     * Removes the Bouncy Castle provider.
+     */
     @Override
     public void launcherSessionClosed(final LauncherSession session) {
         Security.removeProvider(BouncyCastleProvider.PROVIDER_NAME);

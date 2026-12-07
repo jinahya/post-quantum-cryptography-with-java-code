@@ -9,6 +9,10 @@ import java.security.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Encryption with the JCA {@link javax.crypto.Cipher}: RSA key transport, which ML-KEM (FIPS 203)
+ * replaces.
+ */
 class CipherTest {
 
     private static final String ALGORITHM_AES = "AES";

@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class BouncyCastleProviderSessionListenerTest {
 
+    /**
+     * The provider named {@code "BC"} is Bouncy Castle's.
+     */
     @DisplayName("Bouncy Castle is registered as \"BC\"")
     @Test
     void registered() {
@@ -22,6 +25,9 @@ class BouncyCastleProviderSessionListenerTest {
         assertInstanceOf(BouncyCastleProvider.class, provider);
     }
 
+    /**
+     * Bouncy Castle is the last provider, so the JDK's providers keep their preference.
+     */
     @DisplayName("Bouncy Castle comes after the JDK's providers")
     @Test
     void registeredLast() {

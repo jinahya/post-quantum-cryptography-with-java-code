@@ -32,6 +32,9 @@ class NodeMlKemInteropTest {
     private static final Path SCRIPT =
             Path.of("src", "test", "node", "mlkem.mjs").toAbsolutePath();
 
+    /**
+     * Skips the tests unless Node.js 24.7 or later is installed.
+     */
     @BeforeAll
     static void assumeNode() {
         final String version;
@@ -67,6 +70,10 @@ class NodeMlKemInteropTest {
         return output;
     }
 
+    /**
+     * Runs {@link #SCRIPT} with {@code node}, passing the given command and directory; the script
+     * reads and writes its files in that directory.
+     */
     private static void node(final Path dir, final String command)
             throws IOException, InterruptedException {
         run(dir, "node", SCRIPT.toString(), command, dir.toString());

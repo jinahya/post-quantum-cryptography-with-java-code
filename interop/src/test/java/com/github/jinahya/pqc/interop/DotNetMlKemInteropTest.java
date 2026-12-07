@@ -33,6 +33,9 @@ class DotNetMlKemInteropTest {
     private static final Path SCRIPT =
             Path.of("src", "test", "dotnet", "MlKem.cs").toAbsolutePath();
 
+    /**
+     * Skips the tests unless {@code dotnet} runs and .NET supports ML-KEM on this platform.
+     */
     @BeforeAll
     static void assumeDotNet() {
         final String supported;
@@ -64,6 +67,10 @@ class DotNetMlKemInteropTest {
         return output;
     }
 
+    /**
+     * Runs {@link #SCRIPT} with {@code dotnet run}, passing the given command and directory; the
+     * script reads and writes its files in that directory.
+     */
     private static void dotnet(final Path dir, final String command)
             throws IOException, InterruptedException {
         run(dir, "dotnet", "run", SCRIPT.toString(), "--", command, dir.toString());

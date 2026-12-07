@@ -21,6 +21,10 @@ class MLDSATest {
 
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
+    /**
+     * Returns Bouncy Castle's parameters for the ML-DSA parameter set of the given name, such as
+     * {@code "ML-DSA-65"}.
+     */
     private static MLDSAParameters parameters(final String parameterSet) {
         return switch (parameterSet) {
             case "ML-DSA-44" -> MLDSAParameters.ml_dsa_44;
@@ -30,6 +34,11 @@ class MLDSATest {
         };
     }
 
+    /**
+     * Generates a key pair, signs a message with the private key, and verifies the signature with
+     * the public key. The public key and the signature have the sizes in FIPS 204, and a one-bit
+     * change in the message fails the verification.
+     */
     // Table 2. Sizes (in bytes) of keys and signatures of ML-DSA
     @FIPS_204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
     @DisplayName("ML-DSA: sign and verify (FIPS 204 Table 2 sizes)")

@@ -20,6 +20,10 @@ class SLHDSATest {
 
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
+    /**
+     * Returns Bouncy Castle's parameters for the SLH-DSA parameter set of the given name, such as
+     * {@code "SLH-DSA-SHA2-128f"}.
+     */
     private static SLHDSAParameters parameters(final String parameterSet) {
         return switch (parameterSet) {
             case "SLH-DSA-SHA2-128s" -> SLHDSAParameters.sha2_128s;
@@ -38,6 +42,11 @@ class SLHDSATest {
         };
     }
 
+    /**
+     * Generates a key pair, signs a message with the private key, and verifies the signature with
+     * the public key. The public key and the signature have the sizes in FIPS 205, and a one-bit
+     * change in the message fails the verification.
+     */
     // Table 2. SLH-DSA parameter sets
     @FIPS_205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
     @DisplayName("SLH-DSA: sign and verify (FIPS 205 Table 2 sizes)")

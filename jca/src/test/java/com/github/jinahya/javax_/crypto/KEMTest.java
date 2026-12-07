@@ -13,6 +13,10 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * ML-KEM (FIPS 203) with the JCA {@link javax.crypto.KEM}: the sizes, fresh and implicitly rejected
+ * secrets, wrong inputs, and deriving a symmetric key with HKDF.
+ */
 class KEMTest {
 
     @FIPS_203

@@ -29,7 +29,11 @@ class KeyAgreementTest {
 
     // ---------------------------------------------------------------------------------------------
 
-    // SunJCE and SunEC are the JDK's; BC is registered by the launcher session listener
+    /**
+     * Combines the own private key with the other side's public key and returns the shared secret.
+     * <p>
+     * SunJCE and SunEC are the JDK's providers; BC is registered by the launcher session listener.
+     */
     private static byte[] agree(final String algorithm, final String provider,
                                 final KeyPair ownKeyPair, final KeyPair otherKeyPair)
             throws GeneralSecurityException {

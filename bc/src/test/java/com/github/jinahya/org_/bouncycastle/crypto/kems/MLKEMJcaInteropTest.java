@@ -27,6 +27,10 @@ class MLKEMJcaInteropTest {
     @FIPS_203
     private static final String ALGORITHM_ML_KEM = "ML-KEM";
 
+    /**
+     * Returns Bouncy Castle's parameters for the ML-KEM parameter set of the given name, such as
+     * {@code "ML-KEM-768"}.
+     */
     private static MLKEMParameters parameters(final String parameterSet) {
         return switch (parameterSet) {
             case "ML-KEM-512" -> MLKEMParameters.ml_kem_512;
@@ -36,6 +40,10 @@ class MLKEMJcaInteropTest {
         };
     }
 
+    /**
+     * Returns the JCA provider of the given name: a new Bouncy Castle provider for {@code "BC"}, or
+     * the registered provider of that name otherwise.
+     */
     private static Provider provider(final String name) {
         return switch (name) {
             case "BC" -> new BouncyCastleProvider();

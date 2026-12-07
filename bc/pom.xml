@@ -11,18 +11,13 @@
   <artifactId>post-quantum-cryptography-with-java-code-bc</artifactId>
 
   <dependencies>
-    <!-- the marker annotations; test scope, only the tests use them -->
     <dependency>
       <groupId>${project.groupId}</groupId>
       <artifactId>post-quantum-cryptography-with-java-code-annotation</artifactId>
-      <version>${project.version}</version>
-      <scope>test</scope>
     </dependency>
-    <!-- versions come from bc-lts8on-bom; test scope, the module ships nothing -->
     <dependency>
       <groupId>org.bouncycastle</groupId>
       <artifactId>bcprov-lts8on</artifactId>
-      <scope>test</scope>
     </dependency>
   </dependencies>
 </project>

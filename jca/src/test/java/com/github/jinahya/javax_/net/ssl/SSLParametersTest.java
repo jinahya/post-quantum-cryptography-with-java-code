@@ -14,6 +14,10 @@ import java.util.concurrent.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * TLS 1.3 key exchange groups with the JDK's {@link javax.net.ssl.SSLParameters}: classical groups,
+ * hybrid ML-KEM groups (JEP 527), and what happens when the two sides share no group.
+ */
 class SSLParametersTest {
 
     private static final String ALGORITHM_PKIX = "PKIX";
@@ -50,7 +54,10 @@ class SSLParametersTest {
         assertEquals(0, process.waitFor());
     }
 
-    // one context for both sides: the key manager for the server, the trust manager for the client
+    /**
+     * Returns one context for both sides: the key manager for the server, the trust manager for the
+     * client.
+     */
     private static SSLContext sslContext() throws GeneralSecurityException, IOException {
         final var keyStore = KeyStore.getInstance(keyStorePath.toFile(), PASSWORD);
         final var keyManagerFactory = KeyManagerFactory.getInstance(ALGORITHM_PKIX);
@@ -66,7 +73,10 @@ class SSLParametersTest {
         return context;
     }
 
-    // TLS 1.3 only, with the given key exchange group only
+    /**
+     * Limits the given parameters to TLS 1.3 and to the given key exchange group only, and returns
+     * them.
+     */
     private static SSLParameters parameters(final SSLParameters parameters,
                                             final String namedGroup) {
         parameters.setProtocols(new String[] {PROTOCOL_TLS_V1_3});

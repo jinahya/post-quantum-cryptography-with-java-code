@@ -11,6 +11,10 @@ import java.security.spec.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Signatures with the JCA: the algorithms ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) replace, and the
+ * two themselves, with the JDK and with Bouncy Castle.
+ */
 class SignatureTest {
 
     private static final String ALGORITHM_RSASSA_PSS = "RSASSA-PSS";
@@ -22,8 +26,12 @@ class SignatureTest {
 
     private static final byte[] MESSAGE = "Hello, World!".getBytes(StandardCharsets.US_ASCII);
 
-    // the signer signs with the private key; the verifier verifies with the public key
-    // returns the signature, after checking that it verifies and that a changed message does not
+    /**
+     * Signs {@link #MESSAGE} with the private key and verifies the signature with the public key.
+     * Checks that the signature verifies and that a changed message does not.
+     * <p>
+     * Returns the signature.
+     */
     private static byte[] signAndVerify(final Signature signature, final KeyPair keyPair)
             throws GeneralSecurityException {
         signature.initSign(keyPair.getPrivate());
