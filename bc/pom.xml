@@ -5,7 +5,7 @@
   <parent>
     <groupId>io.github.jinahya</groupId>
     <artifactId>post-quantum-cryptography-with-java-code</artifactId>
-    <version>0.0.1</version>
+    <version>0.0.2-SNAPSHOT</version>
   </parent>
 
   <artifactId>post-quantum-cryptography-with-java-code-bc</artifactId>
@@ -25,8 +25,4 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
-
-  <scm>
-    <tag>0.0.1</tag>
-  </scm>
 </project>
