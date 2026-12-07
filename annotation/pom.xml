@@ -5,8 +5,12 @@
   <parent>
     <groupId>io.github.jinahya</groupId>
     <artifactId>post-quantum-cryptography-with-java-code</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.0.1</version>
   </parent>
 
   <artifactId>post-quantum-cryptography-with-java-code-annotation</artifactId>
+
+  <scm>
+    <tag>0.0.1</tag>
+  </scm>
 </project>
