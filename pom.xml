@@ -31,7 +31,6 @@
     <version.logback>1.6.8</version.logback>
     <version.lombok>1.18.48</version.lombok>
     <version.jspecify>1.0.1</version.jspecify>
-    <version.vavr>1.1.0</version.vavr>
   </properties>
 
   <dependencyManagement>
@@ -79,11 +78,6 @@
         <artifactId>jspecify</artifactId>
         <version>${version.jspecify}</version>
       </dependency>
-      <dependency>
-        <groupId>io.vavr</groupId>
-        <artifactId>vavr</artifactId>
-        <version>${version.vavr}</version>
-      </dependency>
     </dependencies>
   </dependencyManagement>
   <dependencies>
@@ -106,11 +100,6 @@
     <dependency>
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-classic</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>io.vavr</groupId>
-      <artifactId>vavr</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
