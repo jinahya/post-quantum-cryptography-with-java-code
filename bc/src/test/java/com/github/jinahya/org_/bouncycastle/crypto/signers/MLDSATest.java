@@ -30,15 +30,15 @@ class MLDSATest {
         };
     }
 
+    // Table 2. Sizes (in bytes) of keys and signatures of ML-DSA
+    @FIPS_204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
+    @DisplayName("ML-DSA: sign and verify (FIPS 204 Table 2 sizes)")
     @CsvSource({
             "ML-DSA-44, 1312, 2420",
             "ML-DSA-65, 1952, 3309",
             "ML-DSA-87, 2592, 4627"
     })
-    @DisplayName("ML-DSA: sign and verify (FIPS 204 Table 2 sizes)")
     @ParameterizedTest
-    // Table 2. Sizes (in bytes) of keys and signatures of ML-DSA
-    @FIPS_204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
     void ML_DSA(final String parameterSet, final int publicKeyLength, final int signatureLength)
             throws CryptoException {
         // ----------------------------------------------------------------------------------- given
@@ -50,19 +50,19 @@ class MLDSATest {
         final var signer = new MLDSASigner();
         signer.init(true, new ParametersWithRandom(keyPair.getPrivate(), random));
         signer.update(MESSAGE, 0, MESSAGE.length);
-        final var signature = signer.generateSignature();
+        final var signed = signer.generateSignature();
         // ------------------------------------------------------------------------------------ then
         final var publicKey = (MLDSAPublicKeyParameters) keyPair.getPublic();
         assertEquals(publicKeyLength, publicKey.getEncoded().length);
-        assertEquals(signatureLength, signature.length);
+        assertEquals(signatureLength, signed.length);
         final var verifier = new MLDSASigner();
         verifier.init(false, keyPair.getPublic());
         verifier.update(MESSAGE, 0, MESSAGE.length);
-        assertTrue(verifier.verifySignature(signature));
+        assertTrue(verifier.verifySignature(signed));
         // a one-bit change in the message fails the verification
         final var changed = MESSAGE.clone();
         changed[0] ^= 1;
         verifier.update(changed, 0, changed.length);
-        assertFalse(verifier.verifySignature(signature));
+        assertFalse(verifier.verifySignature(signed));
     }
 }

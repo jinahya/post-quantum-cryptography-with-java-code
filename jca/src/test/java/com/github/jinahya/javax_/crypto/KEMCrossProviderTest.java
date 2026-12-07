@@ -1,7 +1,6 @@
 package com.github.jinahya.javax_.crypto;
 
 import com.github.jinahya.pqc.annotation.*;
-import org.jspecify.annotations.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.*;
 import org.junit.jupiter.params.provider.*;
@@ -25,6 +24,8 @@ class KEMCrossProviderTest {
      * encapsulation key as bytes (X.509); Bob reads it and encapsulates with the other provider;
      * Alice decapsulates with her own.
      */
+    @FIPS_203
+    @DisplayName("ML-KEM: SunJCE and Bouncy Castle interoperate")
     @CsvSource({
             "SunJCE, BC,     ML-KEM-512",
             "SunJCE, BC,     ML-KEM-768",
@@ -33,18 +34,16 @@ class KEMCrossProviderTest {
             "BC,     SunJCE, ML-KEM-768",
             "BC,     SunJCE, ML-KEM-1024"
     })
-    @DisplayName("ML-KEM: SunJCE and Bouncy Castle interoperate")
     @ParameterizedTest
-    @FIPS_203
-    void ML_KEM(final @Nullable String aliceProvider,
-                final @Nullable String bobProvider,
-                final @Nullable String parameterSet)
+    void ML_KEM(final String aliceProvider,
+                final String bobProvider,
+                final String parameterSet)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // Alice: generates a key pair; sends the encoded encapsulation key
-        final var alicePair = KeyPairGenerator.getInstance(parameterSet, aliceProvider)
+        final var aliceKeyPair = KeyPairGenerator.getInstance(parameterSet, aliceProvider)
                 .generateKeyPair();
-        final var encodedEncapsulationKey = alicePair.getPublic().getEncoded();
+        final var encodedEncapsulationKey = aliceKeyPair.getPublic().getEncoded();
         // ------------------------------------------------------------------------------------ when
         // Bob: reads the encapsulation key; encapsulates
         final var encapsulationKey = KeyFactory.getInstance(ALGORITHM_ML_KEM, bobProvider)
@@ -54,7 +53,7 @@ class KEMCrossProviderTest {
                 .encapsulate();
         // Alice: decapsulates
         final var aliceSecret = KEM.getInstance(ALGORITHM_ML_KEM, aliceProvider)
-                .newDecapsulator(alicePair.getPrivate())
+                .newDecapsulator(aliceKeyPair.getPrivate())
                 .decapsulate(encapsulated.encapsulation());
         // ------------------------------------------------------------------------------------ then
         assertArrayEquals(encapsulated.key().getEncoded(), aliceSecret.getEncoded());

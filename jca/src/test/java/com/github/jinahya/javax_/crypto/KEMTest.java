@@ -1,7 +1,6 @@
 package com.github.jinahya.javax_.crypto;
 
 import com.github.jinahya.pqc.annotation.*;
-import org.jspecify.annotations.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.*;
 import org.junit.jupiter.params.provider.*;
@@ -17,8 +16,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class KEMTest {
 
-    private static final String ALGORITHM_DHKEM = "DHKEM";
-
     @FIPS_203
     private static final String ALGORITHM_ML_KEM = "ML-KEM";
 
@@ -27,10 +24,6 @@ class KEMTest {
 
     @FIPS_203
     private static final String ALGORITHM_ML_KEM_768 = "ML-KEM-768";
-
-    @FIPS_203
-    @CNSA_20
-    private static final String ALGORITHM_ML_KEM_1024 = "ML-KEM-1024";
 
     // the size of ML-KEM's shared secret (K); the same for every parameter set
     @FIPS_203
@@ -43,15 +36,6 @@ class KEMTest {
     private static final int KEY_SIZE_AES_256 = 256;
 
     private static final int KEY_BYTES_AES_256 = KEY_SIZE_AES_256 >> 3;
-
-    // https://docs.oracle.com/en/java/javase/27/docs/specs/security/standard-names.html#kem-algorithms
-    static final List<String> ALGORITHMS = List.of(
-            ALGORITHM_DHKEM,
-            ALGORITHM_ML_KEM,
-            ALGORITHM_ML_KEM_512,
-            ALGORITHM_ML_KEM_768,
-            ALGORITHM_ML_KEM_1024
-    );
 
     // ---------------------------------------------------------------------------------------------
 
@@ -71,6 +55,9 @@ class KEMTest {
      * The ciphertext sizes are from FIPS 203, Table 3; the shared secret is always
      * {@value #SHARED_SECRET_BYTES_ML_KEM} bytes.
      */
+    // Table 3. Sizes (in bytes) of keys and ciphertexts of ML-KEM
+    @FIPS_203("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=48")
+    @DisplayName("ML-KEM: encapsulate and decapsulate (FIPS 203 Table 3 sizes)")
     @CsvSource({
             "SunJCE, ML-KEM-512,   768",
             "SunJCE, ML-KEM-768,  1088",
@@ -79,28 +66,25 @@ class KEMTest {
             "BC,     ML-KEM-768,  1088",
             "BC,     ML-KEM-1024, 1568"
     })
-    @DisplayName("ML-KEM: encapsulate and decapsulate (FIPS 203 Table 3 sizes)")
     @ParameterizedTest
-    // Table 3. Sizes (in bytes) of keys and ciphertexts of ML-KEM
-    @FIPS_203("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=48")
-    void ML_KEM(final @Nullable String provider,
-                final @Nullable String parameterSet,
+    void ML_KEM(final String provider,
+                final String parameterSet,
                 final int ciphertextLength)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // Alice: generates a key pair
         // publishes the encapsulation key (ek); keeps the decapsulation key (dk)
-        final var alicePair = KeyPairGenerator.getInstance(parameterSet, provider)
+        final var aliceKeyPair = KeyPairGenerator.getInstance(parameterSet, provider)
                 .generateKeyPair();
         // ------------------------------------------------------------------------------------ when
         // Bob: creates the shared secret (K) and the ciphertext (c) with Alice's ek; sends c
         // ALGORITHM_ML_KEM accepts a key of any parameter set
         final var kem = KEM.getInstance(ALGORITHM_ML_KEM, provider);
-        final var encapsulated = kem.newEncapsulator(alicePair.getPublic()).encapsulate();
+        final var encapsulated = kem.newEncapsulator(aliceKeyPair.getPublic()).encapsulate();
         final var bobSecret = encapsulated.key();
         final var ciphertext = encapsulated.encapsulation();
         // Alice: recovers K from c with her dk
-        final var aliceSecret = kem.newDecapsulator(alicePair.getPrivate())
+        final var aliceSecret = kem.newDecapsulator(aliceKeyPair.getPrivate())
                 .decapsulate(ciphertext);
         // ------------------------------------------------------------------------------------ then
         assertEquals(ciphertextLength, ciphertext.length);
@@ -112,20 +96,20 @@ class KEMTest {
      * Each encapsulation is randomized: encapsulating twice to the same key gives a different
      * shared secret and a different ciphertext.
      */
+    @FIPS_203
+    @DisplayName("ML-KEM: each encapsulation gives a fresh secret")
     @CsvSource({
             "SunJCE",
             "BC"
     })
-    @DisplayName("ML-KEM: each encapsulation gives a fresh secret")
     @ParameterizedTest
-    @FIPS_203
-    void ML_KEM_freshEachEncapsulation(final @Nullable String provider)
+    void ML_KEM_freshEachEncapsulation(final String provider)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
-        final var alicePair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
+        final var aliceKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
                 .generateKeyPair();
         final var encapsulator = KEM.getInstance(ALGORITHM_ML_KEM, provider)
-                .newEncapsulator(alicePair.getPublic());
+                .newEncapsulator(aliceKeyPair.getPublic());
         // ------------------------------------------------------------------------------------ when
         final var first = encapsulator.encapsulate();
         final var second = encapsulator.encapsulate();
@@ -139,29 +123,29 @@ class KEMTest {
      * someone else's decapsulation key, does not fail. It returns a different shared secret, so the
      * error shows up only later, when the two sides' keys do not match.
      */
+    @FIPS_203
+    @DisplayName("ML-KEM: implicit rejection gives a different secret")
     @CsvSource({
             "SunJCE",
             "BC"
     })
-    @DisplayName("ML-KEM: implicit rejection gives a different secret")
     @ParameterizedTest
-    @FIPS_203
-    void ML_KEM_implicitRejection(final @Nullable String provider) throws GeneralSecurityException {
+    void ML_KEM_implicitRejection(final String provider) throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
-        final var alicePair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
+        final var aliceKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
                 .generateKeyPair();
         final var kem = KEM.getInstance(ALGORITHM_ML_KEM, provider);
-        final var encapsulated = kem.newEncapsulator(alicePair.getPublic()).encapsulate();
+        final var encapsulated = kem.newEncapsulator(aliceKeyPair.getPublic()).encapsulate();
         final var bobSecret = encapsulated.key().getEncoded();
         // a ciphertext changed in transit
         final var changed = encapsulated.encapsulation().clone();
         changed[0] ^= 1;
         // someone else's decapsulation key
-        final var evePair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
+        final var eveKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
                 .generateKeyPair();
         // ------------------------------------------------------------------------------------ when
-        final var fromChanged = kem.newDecapsulator(alicePair.getPrivate()).decapsulate(changed);
-        final var fromEve = kem.newDecapsulator(evePair.getPrivate())
+        final var fromChanged = kem.newDecapsulator(aliceKeyPair.getPrivate()).decapsulate(changed);
+        final var fromEve = kem.newDecapsulator(eveKeyPair.getPrivate())
                 .decapsulate(encapsulated.encapsulation());
         // ------------------------------------------------------------------------------------ then
         assertFalse(Arrays.equals(bobSecret, fromChanged.getEncoded()));
@@ -171,20 +155,20 @@ class KEMTest {
     /**
      * A ciphertext of the wrong length is rejected outright.
      */
+    @FIPS_203
+    @DisplayName("ML-KEM: a ciphertext of the wrong length is rejected")
     @CsvSource({
             "SunJCE",
             "BC"
     })
-    @DisplayName("ML-KEM: a ciphertext of the wrong length is rejected")
     @ParameterizedTest
-    @FIPS_203
-    void ML_KEM_wrongCiphertextLength(final @Nullable String provider)
+    void ML_KEM_wrongCiphertextLength(final String provider)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
-        final var alicePair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
+        final var aliceKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
                 .generateKeyPair();
         final var decapsulator = KEM.getInstance(ALGORITHM_ML_KEM, provider)
-                .newDecapsulator(alicePair.getPrivate());
+                .newDecapsulator(aliceKeyPair.getPrivate());
         // ------------------------------------------------------------------------------ when, then
         assertThrows(DecapsulateException.class, () -> decapsulator.decapsulate(new byte[100]));
     }
@@ -193,17 +177,17 @@ class KEMTest {
      * A sized name accepts only keys of its own parameter set. Bouncy Castle has no sized KEM
      * names, only {@value #ALGORITHM_ML_KEM}.
      */
+    @FIPS_203
     @DisplayName("ML-KEM: a sized name rejects keys of another set")
     @Test
-    @FIPS_203
     void ML_KEM_sizedNameRejectsOtherParameterSet() throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
-        final var alicePair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_512, "SunJCE")
+        final var aliceKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_512, "SunJCE")
                 .generateKeyPair();
         final var kem = KEM.getInstance(ALGORITHM_ML_KEM_768, "SunJCE");
         // ------------------------------------------------------------------------------ when, then
         assertThrows(InvalidKeyException.class,
-                     () -> kem.newEncapsulator(alicePair.getPublic()));
+                     () -> kem.newEncapsulator(aliceKeyPair.getPublic()));
     }
 
     /**
@@ -220,6 +204,8 @@ class KEMTest {
      * key = HKDF(K, info)                     key = HKDF(K, info)
      * </pre>
      */
+    @FIPS_203
+    @DisplayName("ML-KEM, then HKDF: both sides derive the same AES-256 key")
     @CsvSource({
             "SunJCE, ML-KEM-512",
             "SunJCE, ML-KEM-768",
@@ -228,23 +214,21 @@ class KEMTest {
             "BC,     ML-KEM-768",
             "BC,     ML-KEM-1024"
     })
-    @DisplayName("ML-KEM, then HKDF: both sides derive the same AES-256 key")
     @ParameterizedTest
-    @FIPS_203
-    void ML_KEM_thenHKDF(final @Nullable String provider, final @Nullable String parameterSet)
+    void ML_KEM_thenHKDF(final String provider, final String parameterSet)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // Alice: generates a key pair
         // publishes the encapsulation key (ek); keeps the decapsulation key (dk)
-        final var alicePair = KeyPairGenerator.getInstance(parameterSet, provider)
+        final var aliceKeyPair = KeyPairGenerator.getInstance(parameterSet, provider)
                 .generateKeyPair();
         // ------------------------------------------------------------------------------------ when
         // Bob: creates the shared secret (K) and the ciphertext (c) with Alice's ek; sends c
         final var kem = KEM.getInstance(ALGORITHM_ML_KEM, provider);
-        final var encapsulated = kem.newEncapsulator(alicePair.getPublic()).encapsulate();
+        final var encapsulated = kem.newEncapsulator(aliceKeyPair.getPublic()).encapsulate();
         final var bobSecret = encapsulated.key();
         // Alice: recovers K from c with her dk
-        final var aliceSecret = kem.newDecapsulator(alicePair.getPrivate())
+        final var aliceSecret = kem.newDecapsulator(aliceKeyPair.getPrivate())
                 .decapsulate(encapsulated.encapsulation());
         // Both: derive an AES-256 key from K; the KDF comes from SunJCE in both cases
         final var info = "key establishment".getBytes(StandardCharsets.US_ASCII);

@@ -26,7 +26,9 @@ import static org.junit.jupiter.api.Assumptions.*;
 @Tag("interop")
 class DotNetMlKemInteropTest {
 
-    private static final String ALGORITHM = "ML-KEM-768";
+    private static final String ALGORITHM_ML_KEM = "ML-KEM";
+
+    private static final String ALGORITHM_ML_KEM_768 = "ML-KEM-768";
 
     private static final Path SCRIPT =
             Path.of("src", "test", "dotnet", "MlKem.cs").toAbsolutePath();
@@ -75,11 +77,12 @@ class DotNetMlKemInteropTest {
     void jdkEncapsulates_dotNetDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
         dotnet(dir, "keygen");
-        final var publicKey = KeyFactory.getInstance("ML-KEM")
+        final var publicKey = KeyFactory.getInstance(ALGORITHM_ML_KEM)
                 .generatePublic(new X509EncodedKeySpec(
                         Files.readAllBytes(dir.resolve("public.der"))));
         // ------------------------------------------------------------------------------------ when
-        final var encapsulated = KEM.getInstance("ML-KEM").newEncapsulator(publicKey).encapsulate();
+        final var encapsulated = KEM.getInstance(ALGORITHM_ML_KEM).newEncapsulator(publicKey)
+                .encapsulate();
         Files.write(dir.resolve("ciphertext"), encapsulated.encapsulation());
         dotnet(dir, "decap");
         // ------------------------------------------------------------------------------------ then
@@ -95,14 +98,14 @@ class DotNetMlKemInteropTest {
     @Test
     void dotNetEncapsulates_jdkDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
-        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
+        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768).generateKeyPair();
         Files.write(dir.resolve("public.der"), keyPair.getPublic().getEncoded());
         // ------------------------------------------------------------------------------------ when
         dotnet(dir, "encap");
-        final var key = KEM.getInstance("ML-KEM").newDecapsulator(keyPair.getPrivate())
+        final var secret = KEM.getInstance(ALGORITHM_ML_KEM).newDecapsulator(keyPair.getPrivate())
                 .decapsulate(Files.readAllBytes(dir.resolve("ciphertext")));
         // ------------------------------------------------------------------------------------ then
-        assertArrayEquals(Files.readAllBytes(dir.resolve("secret")), key.getEncoded());
+        assertArrayEquals(Files.readAllBytes(dir.resolve("secret")), secret.getEncoded());
     }
 
     /**
@@ -113,11 +116,11 @@ class DotNetMlKemInteropTest {
     @Test
     void privateKeysCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
-        final var kem = KEM.getInstance("ML-KEM");
+        final var kem = KEM.getInstance(ALGORITHM_ML_KEM);
         // JDK private key -> .NET decapsulates
-        final var jdkKeyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
-        Files.write(dir.resolve("private.der"), jdkKeyPair.getPrivate().getEncoded());
-        final var encapsulated = kem.newEncapsulator(jdkKeyPair.getPublic()).encapsulate();
+        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768).generateKeyPair();
+        Files.write(dir.resolve("private.der"), keyPair.getPrivate().getEncoded());
+        final var encapsulated = kem.newEncapsulator(keyPair.getPublic()).encapsulate();
         Files.write(dir.resolve("ciphertext"), encapsulated.encapsulation());
         // ------------------------------------------------------------------------------------ when
         dotnet(dir, "decap");
@@ -128,13 +131,13 @@ class DotNetMlKemInteropTest {
         // .NET private key -> JDK decapsulates
         dotnet(dir, "keygen");
         dotnet(dir, "encap");
-        final var privateKey = KeyFactory.getInstance("ML-KEM")
+        final var privateKey = KeyFactory.getInstance(ALGORITHM_ML_KEM)
                 .generatePrivate(new PKCS8EncodedKeySpec(
                         Files.readAllBytes(dir.resolve("private.der"))));
         // ------------------------------------------------------------------------------------ when
-        final var key = kem.newDecapsulator(privateKey)
+        final var secret = kem.newDecapsulator(privateKey)
                 .decapsulate(Files.readAllBytes(dir.resolve("ciphertext")));
         // ------------------------------------------------------------------------------------ then
-        assertArrayEquals(Files.readAllBytes(dir.resolve("secret")), key.getEncoded());
+        assertArrayEquals(Files.readAllBytes(dir.resolve("secret")), secret.getEncoded());
     }
 }

@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class SLHDSAJcaInteropTest {
 
+    @FIPS_205
+    private static final String ALGORITHM_SLH_DSA = "SLH-DSA";
+
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
     private static SLHDSAParameters parameters(final String parameterSet) {
@@ -37,13 +40,13 @@ class SLHDSAJcaInteropTest {
     /**
      * The lightweight API signs; Bouncy Castle's JCA provider verifies.
      */
+    @FIPS_205
+    @DisplayName("SLH-DSA: the JCA verifies what the lightweight API signs")
     @ValueSource(strings = {
             "SLH-DSA-SHA2-128F",
             "SLH-DSA-SHAKE-128F"
     })
-    @DisplayName("SLH-DSA: the JCA verifies what the lightweight API signs")
     @ParameterizedTest
-    @FIPS_205
     void SLH_DSA_lightweightToJca(final String parameterSet)
             throws IOException, GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
@@ -61,9 +64,9 @@ class SLHDSAJcaInteropTest {
         // ------------------------------------------------------------------------------------ when
         // verifier (JCA): reads the public key; verifies
         final var provider = new BouncyCastleProvider();
-        final var publicKey = KeyFactory.getInstance("SLH-DSA", provider)
+        final var publicKey = KeyFactory.getInstance(ALGORITHM_SLH_DSA, provider)
                 .generatePublic(new X509EncodedKeySpec(encodedPublicKey));
-        final var verifier = Signature.getInstance("SLH-DSA", provider);
+        final var verifier = Signature.getInstance(ALGORITHM_SLH_DSA, provider);
         verifier.initVerify(publicKey);
         verifier.update(MESSAGE);
         final var verified = verifier.verify(signed);
@@ -74,20 +77,20 @@ class SLHDSAJcaInteropTest {
     /**
      * Bouncy Castle's JCA provider signs; the lightweight API verifies.
      */
+    @FIPS_205
+    @DisplayName("SLH-DSA: the lightweight API verifies what the JCA signs")
     @ValueSource(strings = {
             "SLH-DSA-SHA2-128F",
             "SLH-DSA-SHAKE-128F"
     })
-    @DisplayName("SLH-DSA: the lightweight API verifies what the JCA signs")
     @ParameterizedTest
-    @FIPS_205
     void SLH_DSA_jcaToLightweight(final String parameterSet)
             throws IOException, GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // signer (JCA): generates a key pair; signs
         final var provider = new BouncyCastleProvider();
         final var keyPair = KeyPairGenerator.getInstance(parameterSet, provider).generateKeyPair();
-        final var signer = Signature.getInstance("SLH-DSA", provider);
+        final var signer = Signature.getInstance(ALGORITHM_SLH_DSA, provider);
         signer.initSign(keyPair.getPrivate());
         signer.update(MESSAGE);
         final var signed = signer.sign();

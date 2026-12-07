@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class MLDSAJcaInteropTest {
 
+    @FIPS_204
+    private static final String ALGORITHM_ML_DSA = "ML-DSA";
+
     private static final byte[] MESSAGE = "hello, world".getBytes(StandardCharsets.US_ASCII);
 
     private static MLDSAParameters parameters(final String parameterSet) {
@@ -46,6 +49,8 @@ class MLDSAJcaInteropTest {
     /**
      * The lightweight API signs; a JCA provider verifies.
      */
+    @FIPS_204
+    @DisplayName("ML-DSA: the JCA verifies what the lightweight API signs")
     @CsvSource({
             "SUN, ML-DSA-44",
             "SUN, ML-DSA-65",
@@ -54,9 +59,7 @@ class MLDSAJcaInteropTest {
             "BC,  ML-DSA-65",
             "BC,  ML-DSA-87"
     })
-    @DisplayName("ML-DSA: the JCA verifies what the lightweight API signs")
     @ParameterizedTest
-    @FIPS_204
     void ML_DSA_lightweightToJca(final String verifierProvider, final String parameterSet)
             throws CryptoException, IOException, GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
@@ -75,9 +78,9 @@ class MLDSAJcaInteropTest {
         // ------------------------------------------------------------------------------------ when
         // verifier (JCA): reads the public key; verifies
         final var provider = provider(verifierProvider);
-        final var publicKey = KeyFactory.getInstance("ML-DSA", provider)
+        final var publicKey = KeyFactory.getInstance(ALGORITHM_ML_DSA, provider)
                 .generatePublic(new X509EncodedKeySpec(encodedPublicKey));
-        final var verifier = Signature.getInstance("ML-DSA", provider);
+        final var verifier = Signature.getInstance(ALGORITHM_ML_DSA, provider);
         verifier.initVerify(publicKey);
         verifier.update(MESSAGE);
         final var verified = verifier.verify(signed);
@@ -88,6 +91,8 @@ class MLDSAJcaInteropTest {
     /**
      * A JCA provider signs; the lightweight API verifies.
      */
+    @FIPS_204
+    @DisplayName("ML-DSA: the lightweight API verifies what the JCA signs")
     @CsvSource({
             "SUN, ML-DSA-44",
             "SUN, ML-DSA-65",
@@ -96,16 +101,14 @@ class MLDSAJcaInteropTest {
             "BC,  ML-DSA-65",
             "BC,  ML-DSA-87"
     })
-    @DisplayName("ML-DSA: the lightweight API verifies what the JCA signs")
     @ParameterizedTest
-    @FIPS_204
     void ML_DSA_jcaToLightweight(final String signerProvider, final String parameterSet)
             throws IOException, GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // signer (JCA): generates a key pair; signs
         final var provider = provider(signerProvider);
         final var keyPair = KeyPairGenerator.getInstance(parameterSet, provider).generateKeyPair();
-        final var signer = Signature.getInstance("ML-DSA", provider);
+        final var signer = Signature.getInstance(ALGORITHM_ML_DSA, provider);
         signer.initSign(keyPair.getPrivate());
         signer.update(MESSAGE);
         final var signed = signer.sign();

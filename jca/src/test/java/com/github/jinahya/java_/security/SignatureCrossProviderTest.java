@@ -1,7 +1,6 @@
 package com.github.jinahya.java_.security;
 
 import com.github.jinahya.pqc.annotation.*;
-import org.jspecify.annotations.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.*;
 import org.junit.jupiter.params.provider.*;
@@ -17,6 +16,15 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class SignatureCrossProviderTest {
 
+    @FIPS_204
+    private static final String ALGORITHM_ML_DSA = "ML-DSA";
+
+    @SP_800_208
+    private static final String ALGORITHM_LMS = "LMS";
+
+    @SP_800_208
+    private static final String ALGORITHM_HSS_LMS = "HSS/LMS";
+
     private static final byte[] MESSAGE = "Hello, World!".getBytes(StandardCharsets.US_ASCII);
 
     /**
@@ -24,6 +32,8 @@ class SignatureCrossProviderTest {
      * pair and signs; the verifier's provider reads the public key from its X.509 encoding and
      * verifies.
      */
+    @FIPS_204
+    @DisplayName("ML-DSA: the JDK and Bouncy Castle verify each other's signatures")
     @CsvSource({
             "SUN, BC,  ML-DSA-44",
             "SUN, BC,  ML-DSA-65",
@@ -32,27 +42,26 @@ class SignatureCrossProviderTest {
             "BC,  SUN, ML-DSA-65",
             "BC,  SUN, ML-DSA-87"
     })
-    @DisplayName("ML-DSA: the JDK and Bouncy Castle verify each other's signatures")
     @ParameterizedTest
-    @FIPS_204
-    void ML_DSA(final @Nullable String signerProvider,
-                final @Nullable String verifierProvider,
-                final @Nullable String parameterSet)
+    void ML_DSA(final String signerProvider, final String verifierProvider,
+                final String parameterSet)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // signer: generates a key pair; signs; sends the encoded public key and the signature
-        final var keyPair = KeyPairGenerator.getInstance(parameterSet, signerProvider)
+        final var keyPair = KeyPairGenerator
+                .getInstance(parameterSet, signerProvider)
                 .generateKeyPair();
-        final var signer = Signature.getInstance("ML-DSA", signerProvider);
+        final var signer = Signature.getInstance(ALGORITHM_ML_DSA, signerProvider);
         signer.initSign(keyPair.getPrivate());
         signer.update(MESSAGE);
         final var signed = signer.sign();
         final var encodedPublicKey = keyPair.getPublic().getEncoded();
         // ------------------------------------------------------------------------------------ when
         // verifier: reads the public key; verifies
-        final var publicKey = KeyFactory.getInstance("ML-DSA", verifierProvider)
+        final var publicKey = KeyFactory
+                .getInstance(ALGORITHM_ML_DSA, verifierProvider)
                 .generatePublic(new X509EncodedKeySpec(encodedPublicKey));
-        final var verifier = Signature.getInstance("ML-DSA", verifierProvider);
+        final var verifier = Signature.getInstance(ALGORITHM_ML_DSA, verifierProvider);
         verifier.initVerify(publicKey);
         verifier.update(MESSAGE);
         final var verified = verifier.verify(signed);
@@ -68,22 +77,23 @@ class SignatureCrossProviderTest {
      * The JDK can only verify HSS/LMS signatures. Bouncy Castle generates the key pair and signs;
      * the JDK verifies, after reading Bouncy Castle's public key from its X.509 encoding.
      */
+    @SP_800_208
     @DisplayName("HSS/LMS: Bouncy Castle signs, the JDK verifies")
     @Test
-    @SP_800_208
     void HSS_LMS() throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // signer (Bouncy Castle): generates a key pair with the default parameters; signs
-        final var keyPair = KeyPairGenerator.getInstance("LMS", "BC").generateKeyPair();
-        final var signer = Signature.getInstance("LMS", "BC");
+        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM_LMS, "BC").generateKeyPair();
+        final var signer = Signature.getInstance(ALGORITHM_LMS, "BC");
         signer.initSign(keyPair.getPrivate());
         signer.update(MESSAGE);
         final var signed = signer.sign();
         // ------------------------------------------------------------------------------------ when
         // verifier (JDK): reads the public key; verifies
-        final var publicKey = KeyFactory.getInstance("HSS/LMS", "SUN")
+        final var publicKey = KeyFactory
+                .getInstance(ALGORITHM_HSS_LMS, "SUN")
                 .generatePublic(new X509EncodedKeySpec(keyPair.getPublic().getEncoded()));
-        final var verifier = Signature.getInstance("HSS/LMS", "SUN");
+        final var verifier = Signature.getInstance(ALGORITHM_HSS_LMS, "SUN");
         verifier.initVerify(publicKey);
         verifier.update(MESSAGE);
         final var verified = verifier.verify(signed);

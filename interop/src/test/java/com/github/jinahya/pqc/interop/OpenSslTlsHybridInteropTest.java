@@ -30,6 +30,10 @@ import static org.junit.jupiter.api.Assumptions.*;
 @Tag("interop")
 class OpenSslTlsHybridInteropTest {
 
+    private static final String KEY_STORE_TYPE_PKCS12 = "PKCS12";
+
+    private static final String PROTOCOL_TLS_V1_3 = "TLSv1.3";
+
     private static final char[] PASSWORD = "changeit".toCharArray();
 
     @BeforeAll
@@ -110,7 +114,7 @@ class OpenSslTlsHybridInteropTest {
             for (String line; (line = reader.readLine()) != null && !line.equals("ACCEPT"); ) {
                 // wait until the server listens
             }
-            final var trustStore = KeyStore.getInstance("PKCS12");
+            final var trustStore = KeyStore.getInstance(KEY_STORE_TYPE_PKCS12);
             trustStore.load(null, null);
             try (var in = Files.newInputStream(dir.resolve("cert.pem"))) {
                 trustStore.setCertificateEntry(
@@ -120,18 +124,18 @@ class OpenSslTlsHybridInteropTest {
             final var trustManagerFactory =
                     TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
             trustManagerFactory.init(trustStore);
-            final var context = SSLContext.getInstance("TLSv1.3");
+            final var context = SSLContext.getInstance(PROTOCOL_TLS_V1_3);
             context.init(null, trustManagerFactory.getTrustManagers(), null);
             try (var socket = (SSLSocket) context.getSocketFactory()
                     .createSocket("localhost", port)) {
                 final var parameters = socket.getSSLParameters();
-                parameters.setProtocols(new String[] {"TLSv1.3"});
+                parameters.setProtocols(new String[] {PROTOCOL_TLS_V1_3});
                 parameters.setNamedGroups(new String[] {group});
                 socket.setSSLParameters(parameters);
                 // ---------------------------------------------------------------------------- when
                 socket.startHandshake();
                 // ---------------------------------------------------------------------------- then
-                assertEquals("TLSv1.3", socket.getSession().getProtocol());
+                assertEquals(PROTOCOL_TLS_V1_3, socket.getSession().getProtocol());
                 socket.getOutputStream()
                         .write("GET / HTTP/1.0\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
                 socket.getOutputStream().flush();
@@ -154,19 +158,19 @@ class OpenSslTlsHybridInteropTest {
     void openSslClient_jdkServer(final String group, @TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
         certificate(dir);
-        final var keyStore = KeyStore.getInstance("PKCS12");
+        final var keyStore = KeyStore.getInstance(KEY_STORE_TYPE_PKCS12);
         try (var in = Files.newInputStream(dir.resolve("server.p12"))) {
             keyStore.load(in, PASSWORD);
         }
         final var keyManagerFactory =
                 KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
         keyManagerFactory.init(keyStore, PASSWORD);
-        final var context = SSLContext.getInstance("TLSv1.3");
+        final var context = SSLContext.getInstance(PROTOCOL_TLS_V1_3);
         context.init(keyManagerFactory.getKeyManagers(), null, null);
         try (var serverSocket = (SSLServerSocket) context.getServerSocketFactory()
                 .createServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             final var parameters = serverSocket.getSSLParameters();
-            parameters.setProtocols(new String[] {"TLSv1.3"});
+            parameters.setProtocols(new String[] {PROTOCOL_TLS_V1_3});
             parameters.setNamedGroups(new String[] {group});
             serverSocket.setSSLParameters(parameters);
             final var accepted = CompletableFuture.runAsync(() -> {

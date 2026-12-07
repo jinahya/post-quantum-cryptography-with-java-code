@@ -25,10 +25,10 @@ class HSSTest {
     /**
      * Signs with an HSS key of the given number of levels; a single level is plain LMS.
      */
-    @ValueSource(ints = {1, 2})
-    @DisplayName("HSS/LMS: each signature uses up one one-time key")
-    @ParameterizedTest
     @SP_800_208
+    @DisplayName("HSS/LMS: each signature uses up one one-time key")
+    @ValueSource(ints = {1, 2})
+    @ParameterizedTest
     void HSS(final int levels) {
         // ----------------------------------------------------------------------------------- given
         // each level: a tree of height 5 (32 one-time keys), SHA-256, Winternitz parameter 8
@@ -44,17 +44,17 @@ class HSSTest {
         // ------------------------------------------------------------------------------------ when
         final var signer = new HSSSigner();
         signer.init(true, privateKey);
-        final var signature = signer.generateSignature(MESSAGE);
+        final var signed = signer.generateSignature(MESSAGE);
         // ------------------------------------------------------------------------------------ then
         // 32 one-time keys per level; signing used up one
         assertEquals(1L << (5 * levels), usagesBefore);
         assertEquals(usagesBefore - 1, privateKey.getUsagesRemaining());
         final var verifier = new HSSSigner();
         verifier.init(false, keyPair.getPublic());
-        assertTrue(verifier.verifySignature(MESSAGE, signature));
+        assertTrue(verifier.verifySignature(MESSAGE, signed));
         // a one-bit change in the message fails the verification
         final var changed = MESSAGE.clone();
         changed[0] ^= 1;
-        assertFalse(verifier.verifySignature(changed, signature));
+        assertFalse(verifier.verifySignature(changed, signed));
     }
 }

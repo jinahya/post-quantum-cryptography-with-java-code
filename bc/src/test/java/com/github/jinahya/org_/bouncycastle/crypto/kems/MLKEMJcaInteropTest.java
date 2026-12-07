@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class MLKEMJcaInteropTest {
 
+    @FIPS_203
+    private static final String ALGORITHM_ML_KEM = "ML-KEM";
+
     private static MLKEMParameters parameters(final String parameterSet) {
         return switch (parameterSet) {
             case "ML-KEM-512" -> MLKEMParameters.ml_kem_512;
@@ -43,6 +46,8 @@ class MLKEMJcaInteropTest {
     /**
      * Alice uses the lightweight API; Bob uses a JCA provider.
      */
+    @FIPS_203
+    @DisplayName("ML-KEM: the lightweight API decapsulates what the JCA encapsulates")
     @CsvSource({
             "SunJCE, ML-KEM-512",
             "SunJCE, ML-KEM-768",
@@ -51,9 +56,7 @@ class MLKEMJcaInteropTest {
             "BC,     ML-KEM-768",
             "BC,     ML-KEM-1024"
     })
-    @DisplayName("ML-KEM: the lightweight API decapsulates what the JCA encapsulates")
     @ParameterizedTest
-    @FIPS_203
     void ML_KEM_lightweightToJca(final String bobProvider, final String parameterSet)
             throws IOException, GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
@@ -61,21 +64,21 @@ class MLKEMJcaInteropTest {
         final var keyPairGenerator = new MLKEMKeyPairGenerator();
         keyPairGenerator.init(
                 new MLKEMKeyGenerationParameters(new SecureRandom(), parameters(parameterSet)));
-        final var alicePair = keyPairGenerator.generateKeyPair();
+        final var aliceKeyPair = keyPairGenerator.generateKeyPair();
         final var encodedEncapsulationKey = SubjectPublicKeyInfoFactory
-                .createSubjectPublicKeyInfo(alicePair.getPublic())
+                .createSubjectPublicKeyInfo(aliceKeyPair.getPublic())
                 .getEncoded();
         // ------------------------------------------------------------------------------------ when
         // Bob (JCA): reads the encapsulation key; encapsulates
         final var provider = provider(bobProvider);
-        final var encapsulationKey = KeyFactory.getInstance("ML-KEM", provider)
+        final var encapsulationKey = KeyFactory.getInstance(ALGORITHM_ML_KEM, provider)
                 .generatePublic(new X509EncodedKeySpec(encodedEncapsulationKey));
-        final var encapsulated = KEM.getInstance("ML-KEM", provider)
+        final var encapsulated = KEM.getInstance(ALGORITHM_ML_KEM, provider)
                 .newEncapsulator(encapsulationKey)
                 .encapsulate();
         // Alice (lightweight): decapsulates
-        final var alicePrivate = (MLKEMPrivateKeyParameters) alicePair.getPrivate();
-        final var aliceSecret = new MLKEMExtractor(alicePrivate)
+        final var alicePrivateKey = (MLKEMPrivateKeyParameters) aliceKeyPair.getPrivate();
+        final var aliceSecret = new MLKEMExtractor(alicePrivateKey)
                 .extractSecret(encapsulated.encapsulation());
         // ------------------------------------------------------------------------------------ then
         assertArrayEquals(encapsulated.key().getEncoded(), aliceSecret);
@@ -84,6 +87,8 @@ class MLKEMJcaInteropTest {
     /**
      * Alice uses a JCA provider; Bob uses the lightweight API.
      */
+    @FIPS_203
+    @DisplayName("ML-KEM: the JCA decapsulates what the lightweight API encapsulates")
     @CsvSource({
             "SunJCE, ML-KEM-512",
             "SunJCE, ML-KEM-768",
@@ -92,25 +97,23 @@ class MLKEMJcaInteropTest {
             "BC,     ML-KEM-768",
             "BC,     ML-KEM-1024"
     })
-    @DisplayName("ML-KEM: the JCA decapsulates what the lightweight API encapsulates")
     @ParameterizedTest
-    @FIPS_203
     void ML_KEM_jcaToLightweight(final String aliceProvider, final String parameterSet)
             throws IOException, GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         // Alice (JCA): generates a key pair; sends the encoded encapsulation key
         final var provider = provider(aliceProvider);
-        final var alicePair = KeyPairGenerator.getInstance(parameterSet, provider)
+        final var aliceKeyPair = KeyPairGenerator.getInstance(parameterSet, provider)
                 .generateKeyPair();
-        final var encodedEncapsulationKey = alicePair.getPublic().getEncoded();
+        final var encodedEncapsulationKey = aliceKeyPair.getPublic().getEncoded();
         // ------------------------------------------------------------------------------------ when
         // Bob (lightweight): reads the encapsulation key; encapsulates
         final var encapsulationKey = PublicKeyFactory.createKey(encodedEncapsulationKey);
         final var encapsulated = new MLKEMGenerator(new SecureRandom())
                 .generateEncapsulated(encapsulationKey);
         // Alice (JCA): decapsulates
-        final var aliceSecret = KEM.getInstance("ML-KEM", provider)
-                .newDecapsulator(alicePair.getPrivate())
+        final var aliceSecret = KEM.getInstance(ALGORITHM_ML_KEM, provider)
+                .newDecapsulator(aliceKeyPair.getPrivate())
                 .decapsulate(encapsulated.getEncapsulation());
         // ------------------------------------------------------------------------------------ then
         assertArrayEquals(encapsulated.getSecret(), aliceSecret.getEncoded());

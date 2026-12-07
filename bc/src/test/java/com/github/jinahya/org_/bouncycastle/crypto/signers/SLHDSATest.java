@@ -38,6 +38,9 @@ class SLHDSATest {
         };
     }
 
+    // Table 2. SLH-DSA parameter sets
+    @FIPS_205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
+    @DisplayName("SLH-DSA: sign and verify (FIPS 205 Table 2 sizes)")
     @CsvSource({
             "SLH-DSA-SHA2-128s,  32,  7856",
             "SLH-DSA-SHAKE-128s, 32,  7856",
@@ -52,10 +55,7 @@ class SLHDSATest {
             "SLH-DSA-SHA2-256f,  64, 49856",
             "SLH-DSA-SHAKE-256f, 64, 49856"
     })
-    @DisplayName("SLH-DSA: sign and verify (FIPS 205 Table 2 sizes)")
     @ParameterizedTest
-    // Table 2. SLH-DSA parameter sets
-    @FIPS_205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
     void SLH_DSA(final String parameterSet, final int publicKeyLength, final int signatureLength) {
         // ----------------------------------------------------------------------------------- given
         final var random = new SecureRandom();
@@ -65,17 +65,17 @@ class SLHDSATest {
         // ------------------------------------------------------------------------------------ when
         final var signer = new SLHDSASigner();
         signer.init(true, new ParametersWithRandom(keyPair.getPrivate(), random));
-        final var signature = signer.generateSignature(MESSAGE);
+        final var signed = signer.generateSignature(MESSAGE);
         // ------------------------------------------------------------------------------------ then
         final var publicKey = (SLHDSAPublicKeyParameters) keyPair.getPublic();
         assertEquals(publicKeyLength, publicKey.getEncoded().length);
-        assertEquals(signatureLength, signature.length);
+        assertEquals(signatureLength, signed.length);
         final var verifier = new SLHDSASigner();
         verifier.init(false, keyPair.getPublic());
-        assertTrue(verifier.verifySignature(MESSAGE, signature));
+        assertTrue(verifier.verifySignature(MESSAGE, signed));
         // a one-bit change in the message fails the verification
         final var changed = MESSAGE.clone();
         changed[0] ^= 1;
-        assertFalse(verifier.verifySignature(changed, signature));
+        assertFalse(verifier.verifySignature(changed, signed));
     }
 }

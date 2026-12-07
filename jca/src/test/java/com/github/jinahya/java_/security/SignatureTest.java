@@ -1,7 +1,6 @@
 package com.github.jinahya.java_.security;
 
 import com.github.jinahya.pqc.annotation.*;
-import org.jspecify.annotations.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.*;
 import org.junit.jupiter.params.provider.*;
@@ -9,95 +8,15 @@ import org.junit.jupiter.params.provider.*;
 import java.nio.charset.*;
 import java.security.*;
 import java.security.spec.*;
-import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class SignatureTest {
 
-    // https://docs.oracle.com/en/java/javase/27/docs/specs/security/standard-names.html#signature-algorithms
-    static final List<String> ALGORITHMS = List.of(
-            "EdDSA",
-            "Ed25519",
-            "Ed448",
-            "HSS/LMS",
-            "ML-DSA",
-            "ML-DSA-44",
-            "ML-DSA-65",
-            "ML-DSA-87",
-            "NONEwithRSA",
-            "MD2withRSA",
-            "MD5withRSA",
-            "SHA1withRSA",
-            "SHA224withRSA",
-            "SHA256withRSA",
-            "SHA384withRSA",
-            "SHA512withRSA",
-            "SHA512/224withRSA",
-            "SHA512/256withRSA",
-            "SHA3-224withRSA",
-            "SHA3-256withRSA",
-            "SHA3-384withRSA",
-            "SHA3-512withRSA",
-            "RSASSA-PSS",
-            "NONEwithDSA",
-            "SHA1withDSA",
-            "SHA224withDSA",
-            "SHA256withDSA",
-            "SHA384withDSA",
-            "SHA512withDSA",
-            "SHA3-224withDSA",
-            "SHA3-256withDSA",
-            "SHA3-384withDSA",
-            "SHA3-512withDSA",
-            "NONEwithECDSA",
-            "SHA1withECDSA",
-            "SHA224withECDSA",
-            "SHA256withECDSA",
-            "SHA384withECDSA",
-            "SHA512withECDSA",
-            "(ECDSA)",
-            "SHA3-224withECDSA",
-            "SHA3-256withECDSA",
-            "SHA3-384withECDSA",
-            "SHA3-512withECDSA",
-            "NONEwithDSAinP1363Format",
-            "SHA1withDSAinP1363Format",
-            "SHA224withDSAinP1363Format",
-            "SHA256withDSAinP1363Format",
-            "SHA384withDSAinP1363Format",
-            "SHA512withDSAinP1363Format",
-            "SHA3-224withDSAinP1363Format",
-            "SHA3-256withDSAinP1363Format",
-            "SHA3-384withDSAinP1363Format",
-            "SHA3-512withDSAinP1363Format",
-            "NONEwithECDSAinP1363Format",
-            "SHA1withECDSAinP1363Format",
-            "SHA224withECDSAinP1363Format",
-            "SHA256withECDSAinP1363Format",
-            "SHA384withECDSAinP1363Format",
-            "SHA512withECDSAinP1363Format",
-            "SHA3-224withECDSAinP1363Format",
-            "SHA3-256withECDSAinP1363Format",
-            "SHA3-384withECDSAinP1363Format",
-            "SHA3-512withECDSAinP1363Format",
-            // <digest>with<encryption>; the document's examples
-            "MD5withRSAandMGF1",
-            "SHA1withECDSAinP1363Format"
-    );
+    private static final String ALGORITHM_RSASSA_PSS = "RSASSA-PSS";
 
-    // https://docs.oracle.com/en/java/javase/27/docs/specs/security/standard-names.html#security-algorithm-implementation-requirements
-    // every implementation of the Java SE Platform must support these
-    static final List<String> SUPPORTED_ALGORITHMS = List.of(
-            "RSASSA-PSS", // MGF1 mask generation function and SHA-256 or SHA-384 hash algorithms
-            "SHA1withDSA",
-            "SHA256withDSA",
-            "SHA256withECDSA", // secp256r1
-            "SHA384withECDSA", // secp384r1
-            "SHA1withRSA",
-            "SHA256withRSA",
-            "SHA384withRSA"
-    );
+    @FIPS_205
+    private static final String ALGORITHM_SLH_DSA = "SLH-DSA";
 
     // ---------------------------------------------------------------------------------------------
 
@@ -126,15 +45,15 @@ class SignatureTest {
     /**
      * RSA signatures (PKCS #1 v1.5). Shor's algorithm breaks RSA.
      */
+    @DisplayName("RSA (PKCS #1 v1.5), replaced by ML-DSA")
     @CsvSource({
             "SunRsaSign, 2048, SHA256withRSA",
             "SunRsaSign, 3072, SHA384withRSA",
             "BC,         2048, SHA256withRSA",
             "BC,         3072, SHA384withRSA"
     })
-    @DisplayName("RSA (PKCS #1 v1.5), replaced by ML-DSA")
     @ParameterizedTest
-    void RSA(final @Nullable String provider, final int keySize, final @Nullable String algorithm)
+    void RSA(final String provider, final int keySize, final String algorithm)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         final var keyPairGenerator = KeyPairGenerator.getInstance("RSA", provider);
@@ -150,19 +69,19 @@ class SignatureTest {
      * RSA signatures with the probabilistic signature scheme (RSASSA-PSS). The parameters must be
      * set explicitly: SHA-256, MGF1 with SHA-256, and a 32-byte salt.
      */
+    @DisplayName("RSASSA-PSS, replaced by ML-DSA")
     @CsvSource({
             "SunRsaSign, 3072",
             "BC,         3072"
     })
-    @DisplayName("RSASSA-PSS, replaced by ML-DSA")
     @ParameterizedTest
-    void RSASSA_PSS(final @Nullable String provider, final int keySize)
+    void RSASSA_PSS(final String provider, final int keySize)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
-        final var keyPairGenerator = KeyPairGenerator.getInstance("RSASSA-PSS", provider);
+        final var keyPairGenerator = KeyPairGenerator.getInstance(ALGORITHM_RSASSA_PSS, provider);
         keyPairGenerator.initialize(keySize);
         final var keyPair = keyPairGenerator.generateKeyPair();
-        final var signature = Signature.getInstance("RSASSA-PSS", provider);
+        final var signature = Signature.getInstance(ALGORITHM_RSASSA_PSS, provider);
         signature.setParameter(new PSSParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256, 32,
                                                     PSSParameterSpec.TRAILER_FIELD_BC));
         // ------------------------------------------------------------------------------------ when
@@ -174,17 +93,17 @@ class SignatureTest {
     /**
      * ECDSA over the NIST curves. CNSA 1.0 used ECDSA with P-384 (secp384r1).
      */
+    @DisplayName("ECDSA, replaced by ML-DSA")
     @CsvSource({
             "SunEC, secp256r1, SHA256withECDSA",
             "SunEC, secp384r1, SHA384withECDSA",
             "BC,    secp256r1, SHA256withECDSA",
             "BC,    secp384r1, SHA384withECDSA"
     })
-    @DisplayName("ECDSA, replaced by ML-DSA")
     @ParameterizedTest
-    void ECDSA(final @Nullable String provider,
-               final @Nullable String curve,
-               final @Nullable String algorithm)
+    void ECDSA(final String provider,
+               final String curve,
+               final String algorithm)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         final var keyPairGenerator = KeyPairGenerator.getInstance("EC", provider);
@@ -197,16 +116,16 @@ class SignatureTest {
     /**
      * EdDSA (RFC 8032) over Ed25519 and Ed448. Signatures are 64 and 114 bytes.
      */
+    @DisplayName("EdDSA, replaced by ML-DSA")
     @CsvSource({
             "SunEC, Ed25519,  64",
             "SunEC, Ed448,   114",
             "BC,    Ed25519,  64",
             "BC,    Ed448,   114"
     })
-    @DisplayName("EdDSA, replaced by ML-DSA")
     @ParameterizedTest
-    void EdDSA(final @Nullable String provider,
-               final @Nullable String algorithm,
+    void EdDSA(final String provider,
+               final String algorithm,
                final int signatureLength)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
@@ -223,12 +142,12 @@ class SignatureTest {
      * JDK only: given only a key size, Bouncy Castle generates new domain parameters (p, q, g),
      * which is slow, as with Diffie-Hellman.
      */
+    @DisplayName("DSA, no longer approved for signing")
     @CsvSource({
             "SUN, 2048, SHA256withDSA"
     })
-    @DisplayName("DSA, no longer approved for signing")
     @ParameterizedTest
-    void DSA(final @Nullable String provider, final int keySize, final @Nullable String algorithm)
+    void DSA(final String provider, final int keySize, final String algorithm)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         final var keyPairGenerator = KeyPairGenerator.getInstance("DSA", provider);
@@ -244,6 +163,9 @@ class SignatureTest {
      * ML-DSA (FIPS 204), the general-purpose replacement for RSA, ECDSA, and EdDSA signatures. The
      * signature sizes are from FIPS 204, Table 2.
      */
+    // Table 2. Sizes (in bytes) of keys and signatures of ML-DSA
+    @FIPS_204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
+    @DisplayName("ML-DSA: sign and verify (FIPS 204 Table 2 sizes)")
     @CsvSource({
             "SUN, ML-DSA-44, 2420",
             "SUN, ML-DSA-65, 3309",
@@ -252,12 +174,9 @@ class SignatureTest {
             "BC,  ML-DSA-65, 3309",
             "BC,  ML-DSA-87, 4627"
     })
-    @DisplayName("ML-DSA: sign and verify (FIPS 204 Table 2 sizes)")
     @ParameterizedTest
-    // Table 2. Sizes (in bytes) of keys and signatures of ML-DSA
-    @FIPS_204("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf#page=26")
-    void ML_DSA(final @Nullable String provider,
-                final @Nullable String parameterSet,
+    void ML_DSA(final String provider,
+                final String parameterSet,
                 final int signatureLength)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
@@ -276,6 +195,9 @@ class SignatureTest {
      * <p>
      * Bouncy Castle only; see {@link #SLH_DSA_notInJdk()}.
      */
+    // Table 2. SLH-DSA parameter sets
+    @FIPS_205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
+    @DisplayName("SLH-DSA: sign and verify with Bouncy Castle")
     @CsvSource({
             "BC, SLH-DSA-SHA2-128S,   7856",
             "BC, SLH-DSA-SHA2-128F,  17088",
@@ -290,18 +212,16 @@ class SignatureTest {
             "BC, SLH-DSA-SHAKE-256S, 29792",
             "BC, SLH-DSA-SHAKE-256F, 49856"
     })
-    @DisplayName("SLH-DSA: sign and verify with Bouncy Castle")
     @ParameterizedTest
-    // Table 2. SLH-DSA parameter sets
-    @FIPS_205("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf#page=53")
-    void SLH_DSA(final @Nullable String provider,
-                 final @Nullable String parameterSet,
+    void SLH_DSA(final String provider,
+                 final String parameterSet,
                  final int signatureLength)
             throws GeneralSecurityException {
         // ----------------------------------------------------------------------------------- given
         final var keyPair = KeyPairGenerator.getInstance(parameterSet, provider).generateKeyPair();
         // ------------------------------------------------------------------------------------ when
-        final var signed = signAndVerify(Signature.getInstance("SLH-DSA", provider), keyPair);
+        final var signed =
+                signAndVerify(Signature.getInstance(ALGORITHM_SLH_DSA, provider), keyPair);
         // ------------------------------------------------------------------------------------ then
         assertEquals(signatureLength, signed.length);
     }
@@ -309,22 +229,23 @@ class SignatureTest {
     /**
      * The JDK has no SLH-DSA: the SUN provider, which has ML-DSA and HSS/LMS, has no SLH-DSA.
      */
+    @FIPS_205
     @DisplayName("SLH-DSA: the JDK has none")
     @Test
-    @FIPS_205
     void SLH_DSA_notInJdk() {
         // ------------------------------------------------------------------------------ when, then
-        assertThrows(NoSuchAlgorithmException.class, () -> Signature.getInstance("SLH-DSA", "SUN"));
         assertThrows(NoSuchAlgorithmException.class,
-                     () -> KeyPairGenerator.getInstance("SLH-DSA", "SUN"));
+                     () -> Signature.getInstance(ALGORITHM_SLH_DSA, "SUN"));
+        assertThrows(NoSuchAlgorithmException.class,
+                     () -> KeyPairGenerator.getInstance(ALGORITHM_SLH_DSA, "SUN"));
     }
 
     /**
      * The JDK cannot generate HSS/LMS keys, so it cannot sign.
      */
+    @SP_800_208
     @DisplayName("HSS/LMS: the JDK cannot generate keys")
     @Test
-    @SP_800_208
     void HSS_LMS_notGeneratedInJdk() {
         // ------------------------------------------------------------------------------ when, then
         assertThrows(NoSuchAlgorithmException.class,

@@ -31,15 +31,15 @@ class MLKEMTest {
      * Alice generates a key pair, Bob encapsulates a secret with her public key, and Alice
      * decapsulates the ciphertext with her private key.
      */
+    // Table 3. Sizes (in bytes) of keys and ciphertexts of ML-KEM
+    @FIPS_203("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=48")
+    @DisplayName("ML-KEM: encapsulate and decapsulate (FIPS 203 Table 3 sizes)")
     @CsvSource({
             "ML-KEM-512,   800,  768",
             "ML-KEM-768,  1184, 1088",
             "ML-KEM-1024, 1568, 1568"
     })
-    @DisplayName("ML-KEM: encapsulate and decapsulate (FIPS 203 Table 3 sizes)")
     @ParameterizedTest
-    // Table 3. Sizes (in bytes) of keys and ciphertexts of ML-KEM
-    @FIPS_203("https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf#page=48")
     void ML_KEM(final String parameterSet, final int encapsulationKeyLength,
                 final int ciphertextLength) {
         // ----------------------------------------------------------------------------------- given
@@ -47,18 +47,18 @@ class MLKEMTest {
         final var random = new SecureRandom();
         final var keyPairGenerator = new MLKEMKeyPairGenerator();
         keyPairGenerator.init(new MLKEMKeyGenerationParameters(random, parameters(parameterSet)));
-        final var alicePair = keyPairGenerator.generateKeyPair();
-        final var alicePublic = (MLKEMPublicKeyParameters) alicePair.getPublic();
-        final var alicePrivate = (MLKEMPrivateKeyParameters) alicePair.getPrivate();
+        final var aliceKeyPair = keyPairGenerator.generateKeyPair();
+        final var alicePublicKey = (MLKEMPublicKeyParameters) aliceKeyPair.getPublic();
+        final var alicePrivateKey = (MLKEMPrivateKeyParameters) aliceKeyPair.getPrivate();
         // ------------------------------------------------------------------------------------ when
         // Bob: encapsulates a secret with Alice's public key; sends the ciphertext
-        final var encapsulated = new MLKEMGenerator(random).generateEncapsulated(alicePublic);
+        final var encapsulated = new MLKEMGenerator(random).generateEncapsulated(alicePublicKey);
         final var bobSecret = encapsulated.getSecret();
         final var ciphertext = encapsulated.getEncapsulation();
         // Alice: decapsulates the ciphertext with her private key
-        final var aliceSecret = new MLKEMExtractor(alicePrivate).extractSecret(ciphertext);
+        final var aliceSecret = new MLKEMExtractor(alicePrivateKey).extractSecret(ciphertext);
         // ------------------------------------------------------------------------------------ then
-        assertEquals(encapsulationKeyLength, alicePublic.getEncoded().length);
+        assertEquals(encapsulationKeyLength, alicePublicKey.getEncoded().length);
         assertEquals(ciphertextLength, ciphertext.length);
         assertEquals(32, bobSecret.length);
         assertArrayEquals(bobSecret, aliceSecret);
@@ -68,24 +68,24 @@ class MLKEMTest {
      * A changed ciphertext doesn't fail; the decapsulation returns a different secret (implicit
      * rejection).
      */
-    @DisplayName("ML-KEM-1024: a changed ciphertext gives a different secret")
-    @Test
     @FIPS_203
     @CNSA_20
+    @DisplayName("ML-KEM-1024: a changed ciphertext gives a different secret")
+    @Test
     void ML_KEM_1024_implicitRejection() {
         // ----------------------------------------------------------------------------------- given
         final var random = new SecureRandom();
         final var keyPairGenerator = new MLKEMKeyPairGenerator();
         keyPairGenerator.init(
                 new MLKEMKeyGenerationParameters(random, MLKEMParameters.ml_kem_1024));
-        final var alicePair = keyPairGenerator.generateKeyPair();
+        final var aliceKeyPair = keyPairGenerator.generateKeyPair();
         final var encapsulated =
-                new MLKEMGenerator(random).generateEncapsulated(alicePair.getPublic());
+                new MLKEMGenerator(random).generateEncapsulated(aliceKeyPair.getPublic());
         final var changed = encapsulated.getEncapsulation().clone();
         changed[0] ^= 1;
         // ------------------------------------------------------------------------------------ when
-        final var alicePrivate = (MLKEMPrivateKeyParameters) alicePair.getPrivate();
-        final var aliceSecret = new MLKEMExtractor(alicePrivate).extractSecret(changed);
+        final var alicePrivateKey = (MLKEMPrivateKeyParameters) aliceKeyPair.getPrivate();
+        final var aliceSecret = new MLKEMExtractor(alicePrivateKey).extractSecret(changed);
         // ------------------------------------------------------------------------------------ then
         assertEquals(32, aliceSecret.length);
         assertFalse(Arrays.equals(encapsulated.getSecret(), aliceSecret));

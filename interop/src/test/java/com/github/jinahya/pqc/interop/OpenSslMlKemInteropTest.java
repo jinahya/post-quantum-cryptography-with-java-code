@@ -25,7 +25,9 @@ import static org.junit.jupiter.api.Assumptions.*;
 @Tag("interop")
 class OpenSslMlKemInteropTest {
 
-    private static final String ALGORITHM = "ML-KEM-768";
+    private static final String ALGORITHM_ML_KEM = "ML-KEM";
+
+    private static final String ALGORITHM_ML_KEM_768 = "ML-KEM-768";
 
     @BeforeAll
     static void assumeOpenSsl() {
@@ -70,15 +72,16 @@ class OpenSslMlKemInteropTest {
     @Test
     void jdkEncapsulates_openSslDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
-        run(dir, "openssl", "genpkey", "-algorithm", ALGORITHM,
+        run(dir, "openssl", "genpkey", "-algorithm", ALGORITHM_ML_KEM_768,
             "-outform", "DER", "-out", "private.der");
         run(dir, "openssl", "pkey", "-inform", "DER", "-in", "private.der",
             "-pubout", "-outform", "DER", "-out", "public.der");
-        final var publicKey = KeyFactory.getInstance("ML-KEM")
+        final var publicKey = KeyFactory.getInstance(ALGORITHM_ML_KEM)
                 .generatePublic(new X509EncodedKeySpec(
                         Files.readAllBytes(dir.resolve("public.der"))));
         // ------------------------------------------------------------------------------------ when
-        final var encapsulated = KEM.getInstance("ML-KEM").newEncapsulator(publicKey).encapsulate();
+        final var encapsulated = KEM.getInstance(ALGORITHM_ML_KEM).newEncapsulator(publicKey)
+                .encapsulate();
         Files.write(dir.resolve("ciphertext"), encapsulated.encapsulation());
         run(dir, "openssl", "pkeyutl", "-decap", "-keyform", "DER", "-inkey", "private.der",
             "-in", "ciphertext", "-secret", "secret");
@@ -95,15 +98,15 @@ class OpenSslMlKemInteropTest {
     @Test
     void openSslEncapsulates_jdkDecapsulates(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
-        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
+        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768).generateKeyPair();
         Files.write(dir.resolve("public.der"), keyPair.getPublic().getEncoded());
         // ------------------------------------------------------------------------------------ when
         run(dir, "openssl", "pkeyutl", "-encap", "-pubin", "-keyform", "DER",
             "-inkey", "public.der", "-out", "ciphertext", "-secret", "secret");
-        final var key = KEM.getInstance("ML-KEM").newDecapsulator(keyPair.getPrivate())
+        final var secret = KEM.getInstance(ALGORITHM_ML_KEM).newDecapsulator(keyPair.getPrivate())
                 .decapsulate(Files.readAllBytes(dir.resolve("ciphertext")));
         // ------------------------------------------------------------------------------------ then
-        assertArrayEquals(Files.readAllBytes(dir.resolve("secret")), key.getEncoded());
+        assertArrayEquals(Files.readAllBytes(dir.resolve("secret")), secret.getEncoded());
     }
 
     /**
@@ -114,34 +117,34 @@ class OpenSslMlKemInteropTest {
     @Test
     void privateKeysCrossOver(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
-        final var kem = KEM.getInstance("ML-KEM");
+        final var kem = KEM.getInstance(ALGORITHM_ML_KEM);
         // JDK private key -> OpenSSL decapsulates
-        final var jdkKeyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
-        Files.write(dir.resolve("jdk-private.der"), jdkKeyPair.getPrivate().getEncoded());
-        final var jdkEncapsulated = kem.newEncapsulator(jdkKeyPair.getPublic()).encapsulate();
-        Files.write(dir.resolve("jdk.ciphertext"), jdkEncapsulated.encapsulation());
+        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768).generateKeyPair();
+        Files.write(dir.resolve("jdk-private.der"), keyPair.getPrivate().getEncoded());
+        final var encapsulated = kem.newEncapsulator(keyPair.getPublic()).encapsulate();
+        Files.write(dir.resolve("jdk.ciphertext"), encapsulated.encapsulation());
         // ------------------------------------------------------------------------------------ when
         run(dir, "openssl", "pkeyutl", "-decap", "-keyform", "DER", "-inkey", "jdk-private.der",
             "-in", "jdk.ciphertext", "-secret", "jdk.secret");
         // ------------------------------------------------------------------------------------ then
-        assertArrayEquals(jdkEncapsulated.key().getEncoded(),
+        assertArrayEquals(encapsulated.key().getEncoded(),
                           Files.readAllBytes(dir.resolve("jdk.secret")));
         // ----------------------------------------------------------------------------------- given
         // OpenSSL private key -> JDK decapsulates
-        run(dir, "openssl", "genpkey", "-algorithm", ALGORITHM,
+        run(dir, "openssl", "genpkey", "-algorithm", ALGORITHM_ML_KEM_768,
             "-outform", "DER", "-out", "openssl-private.der");
         run(dir, "openssl", "pkey", "-inform", "DER", "-in", "openssl-private.der",
             "-pubout", "-outform", "DER", "-out", "openssl-public.der");
         run(dir, "openssl", "pkeyutl", "-encap", "-pubin", "-keyform", "DER",
             "-inkey", "openssl-public.der",
             "-out", "openssl.ciphertext", "-secret", "openssl.secret");
-        final var privateKey = KeyFactory.getInstance("ML-KEM")
+        final var privateKey = KeyFactory.getInstance(ALGORITHM_ML_KEM)
                 .generatePrivate(new PKCS8EncodedKeySpec(
                         Files.readAllBytes(dir.resolve("openssl-private.der"))));
         // ------------------------------------------------------------------------------------ when
-        final var key = kem.newDecapsulator(privateKey)
+        final var secret = kem.newDecapsulator(privateKey)
                 .decapsulate(Files.readAllBytes(dir.resolve("openssl.ciphertext")));
         // ------------------------------------------------------------------------------------ then
-        assertArrayEquals(Files.readAllBytes(dir.resolve("openssl.secret")), key.getEncoded());
+        assertArrayEquals(Files.readAllBytes(dir.resolve("openssl.secret")), secret.getEncoded());
     }
 }

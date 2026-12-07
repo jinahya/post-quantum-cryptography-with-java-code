@@ -25,7 +25,9 @@ import static org.junit.jupiter.api.Assumptions.*;
 @Tag("interop")
 class GoMlDsaInteropTest {
 
-    private static final String ALGORITHM = "ML-DSA-65";
+    private static final String ALGORITHM_ML_DSA = "ML-DSA";
+
+    private static final String ALGORITHM_ML_DSA_65 = "ML-DSA-65";
 
     private static final Path SCRIPT =
             Path.of("src", "test", "go", "mldsa", "main.go").toAbsolutePath();
@@ -73,10 +75,10 @@ class GoMlDsaInteropTest {
     }
 
     private static boolean jdkVerify(final Path dir) throws Exception {
-        final var publicKey = KeyFactory.getInstance("ML-DSA")
+        final var publicKey = KeyFactory.getInstance(ALGORITHM_ML_DSA)
                 .generatePublic(new X509EncodedKeySpec(
                         Files.readAllBytes(dir.resolve("public.der"))));
-        final var verifier = Signature.getInstance("ML-DSA");
+        final var verifier = Signature.getInstance(ALGORITHM_ML_DSA);
         verifier.initVerify(publicKey);
         verifier.update(Files.readAllBytes(dir.resolve("message")));
         return verifier.verify(Files.readAllBytes(dir.resolve("signature")));
@@ -104,8 +106,8 @@ class GoMlDsaInteropTest {
     @Test
     void jdkSigns_goVerifies(@TempDir final Path dir) throws Exception {
         // ----------------------------------------------------------------------------------- given
-        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
-        final var signer = Signature.getInstance("ML-DSA");
+        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_DSA_65).generateKeyPair();
+        final var signer = Signature.getInstance(ALGORITHM_ML_DSA);
         signer.initSign(keyPair.getPrivate());
         signer.update(MESSAGE);
         Files.write(dir.resolve("message"), MESSAGE);
@@ -126,7 +128,7 @@ class GoMlDsaInteropTest {
         // ----------------------------------------------------------------------------------- given
         Files.write(dir.resolve("message"), MESSAGE);
         // JDK private key -> Go signs -> JDK verifies
-        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM).generateKeyPair();
+        final var keyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_DSA_65).generateKeyPair();
         Files.write(dir.resolve("private.der"), keyPair.getPrivate().getEncoded());
         Files.write(dir.resolve("public.der"), keyPair.getPublic().getEncoded());
         // ------------------------------------------------------------------------------------ when
@@ -136,11 +138,11 @@ class GoMlDsaInteropTest {
         // ----------------------------------------------------------------------------------- given
         // Go private key -> JDK signs -> Go verifies
         go(dir, "keygen");
-        final var privateKey = KeyFactory.getInstance("ML-DSA")
+        final var privateKey = KeyFactory.getInstance(ALGORITHM_ML_DSA)
                 .generatePrivate(new PKCS8EncodedKeySpec(
                         Files.readAllBytes(dir.resolve("private.der"))));
         // ------------------------------------------------------------------------------------ when
-        final var signer = Signature.getInstance("ML-DSA");
+        final var signer = Signature.getInstance(ALGORITHM_ML_DSA);
         signer.initSign(privateKey);
         signer.update(MESSAGE);
         Files.write(dir.resolve("signature"), signer.sign());
