@@ -1,5 +1,6 @@
 package com.github.jinahya.javax_.crypto;
 
+import com.github.jinahya.java_.security.*;
 import com.github.jinahya.pqc.annotation.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.*;
@@ -70,25 +71,25 @@ class KEMTest {
             "BC,     ML-KEM-1024, 1568"
     })
     @ParameterizedTest
-    void ML_KEM(final String provider,
-                final String parameterSet,
-                final int ciphertextLength)
-            throws GeneralSecurityException {
+    void ML_KEM(final String provider, final String parameterSet, final int ciphertextLength)
+            throws Throwable {
         // ----------------------------------------------------------------------------------- given
         // Alice: generates a key pair
         // publishes the encapsulation key (ek); keeps the decapsulation key (dk)
-        final var aliceKeyPair = KeyPairGenerator.getInstance(parameterSet, provider)
-                .generateKeyPair();
+        final var aliceKeyPair = KeyPairGeneratorTestUtils.applyInstance(
+                parameterSet, provider, KeyPairGenerator::generateKeyPair);
         // ------------------------------------------------------------------------------------ when
         // Bob: creates the shared secret (K) and the ciphertext (c) with Alice's ek; sends c
         // ALGORITHM_ML_KEM accepts a key of any parameter set
-        final var kem = KEM.getInstance(ALGORITHM_ML_KEM, provider);
-        final var encapsulated = kem.newEncapsulator(aliceKeyPair.getPublic()).encapsulate();
+        final var encapsulated = KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM, provider,
+                kem -> kem.newEncapsulator(aliceKeyPair.getPublic()).encapsulate());
         final var bobSecret = encapsulated.key();
         final var ciphertext = encapsulated.encapsulation();
         // Alice: recovers K from c with her dk
-        final var aliceSecret = kem.newDecapsulator(aliceKeyPair.getPrivate())
-                .decapsulate(ciphertext);
+        final var aliceSecret = KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM, provider,
+                kem -> kem.newDecapsulator(aliceKeyPair.getPrivate()).decapsulate(ciphertext));
         // ------------------------------------------------------------------------------------ then
         assertEquals(ciphertextLength, ciphertext.length);
         assertEquals(SHARED_SECRET_BYTES_ML_KEM, bobSecret.getEncoded().length);
@@ -106,13 +107,12 @@ class KEMTest {
             "BC"
     })
     @ParameterizedTest
-    void ML_KEM_freshEachEncapsulation(final String provider)
-            throws GeneralSecurityException {
+    void ML_KEM_freshEachEncapsulation(final String provider) throws Throwable {
         // ----------------------------------------------------------------------------------- given
-        final var aliceKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
-                .generateKeyPair();
-        final var encapsulator = KEM.getInstance(ALGORITHM_ML_KEM, provider)
-                .newEncapsulator(aliceKeyPair.getPublic());
+        final var aliceKeyPair = KeyPairGeneratorTestUtils.applyInstance(
+                ALGORITHM_ML_KEM_768, provider, KeyPairGenerator::generateKeyPair);
+        final var encapsulator = KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM, provider, kem -> kem.newEncapsulator(aliceKeyPair.getPublic()));
         // ------------------------------------------------------------------------------------ when
         final var first = encapsulator.encapsulate();
         final var second = encapsulator.encapsulate();
@@ -133,23 +133,28 @@ class KEMTest {
             "BC"
     })
     @ParameterizedTest
-    void ML_KEM_implicitRejection(final String provider) throws GeneralSecurityException {
+    void ML_KEM_implicitRejection(final String provider) throws Throwable {
         // ----------------------------------------------------------------------------------- given
-        final var aliceKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
-                .generateKeyPair();
-        final var kem = KEM.getInstance(ALGORITHM_ML_KEM, provider);
-        final var encapsulated = kem.newEncapsulator(aliceKeyPair.getPublic()).encapsulate();
+        final var aliceKeyPair = KeyPairGeneratorTestUtils.applyInstance(
+                ALGORITHM_ML_KEM_768, provider, KeyPairGenerator::generateKeyPair);
+        final var encapsulated = KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM, provider,
+                kem -> kem.newEncapsulator(aliceKeyPair.getPublic()).encapsulate());
         final var bobSecret = encapsulated.key().getEncoded();
         // a ciphertext changed in transit
         final var changed = encapsulated.encapsulation().clone();
         changed[0] ^= 1;
         // someone else's decapsulation key
-        final var eveKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
-                .generateKeyPair();
+        final var eveKeyPair = KeyPairGeneratorTestUtils.applyInstance(
+                ALGORITHM_ML_KEM_768, provider, KeyPairGenerator::generateKeyPair);
         // ------------------------------------------------------------------------------------ when
-        final var fromChanged = kem.newDecapsulator(aliceKeyPair.getPrivate()).decapsulate(changed);
-        final var fromEve = kem.newDecapsulator(eveKeyPair.getPrivate())
-                .decapsulate(encapsulated.encapsulation());
+        final var fromChanged = KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM, provider,
+                kem -> kem.newDecapsulator(aliceKeyPair.getPrivate()).decapsulate(changed));
+        final var fromEve = KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM, provider,
+                kem -> kem.newDecapsulator(eveKeyPair.getPrivate())
+                        .decapsulate(encapsulated.encapsulation()));
         // ------------------------------------------------------------------------------------ then
         assertFalse(Arrays.equals(bobSecret, fromChanged.getEncoded()));
         assertFalse(Arrays.equals(bobSecret, fromEve.getEncoded()));
@@ -166,12 +171,12 @@ class KEMTest {
     })
     @ParameterizedTest
     void ML_KEM_wrongCiphertextLength(final String provider)
-            throws GeneralSecurityException {
+            throws Throwable {
         // ----------------------------------------------------------------------------------- given
-        final var aliceKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_768, provider)
-                .generateKeyPair();
-        final var decapsulator = KEM.getInstance(ALGORITHM_ML_KEM, provider)
-                .newDecapsulator(aliceKeyPair.getPrivate());
+        final var aliceKeyPair = KeyPairGeneratorTestUtils.applyInstance(
+                ALGORITHM_ML_KEM_768, provider, KeyPairGenerator::generateKeyPair);
+        final var decapsulator = KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM, provider, kem -> kem.newDecapsulator(aliceKeyPair.getPrivate()));
         // ------------------------------------------------------------------------------ when, then
         assertThrows(DecapsulateException.class, () -> decapsulator.decapsulate(new byte[100]));
     }
@@ -183,14 +188,14 @@ class KEMTest {
     @FIPS_203
     @DisplayName("ML-KEM: a sized name rejects keys of another set")
     @Test
-    void ML_KEM_sizedNameRejectsOtherParameterSet() throws GeneralSecurityException {
+    void ML_KEM_sizedNameRejectsOtherParameterSet() throws Throwable {
         // ----------------------------------------------------------------------------------- given
-        final var aliceKeyPair = KeyPairGenerator.getInstance(ALGORITHM_ML_KEM_512, "SunJCE")
-                .generateKeyPair();
-        final var kem = KEM.getInstance(ALGORITHM_ML_KEM_768, "SunJCE");
+        final var aliceKeyPair = KeyPairGeneratorTestUtils.applyInstance(
+                ALGORITHM_ML_KEM_512, "SunJCE", KeyPairGenerator::generateKeyPair);
         // ------------------------------------------------------------------------------ when, then
-        assertThrows(InvalidKeyException.class,
-                     () -> kem.newEncapsulator(aliceKeyPair.getPublic()));
+        assertThrows(InvalidKeyException.class, () -> KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM_768, "SunJCE",
+                kem -> kem.newEncapsulator(aliceKeyPair.getPublic())));
     }
 
     /**
@@ -219,20 +224,23 @@ class KEMTest {
     })
     @ParameterizedTest
     void ML_KEM_thenHKDF(final String provider, final String parameterSet)
-            throws GeneralSecurityException {
+            throws Throwable {
         // ----------------------------------------------------------------------------------- given
         // Alice: generates a key pair
         // publishes the encapsulation key (ek); keeps the decapsulation key (dk)
-        final var aliceKeyPair = KeyPairGenerator.getInstance(parameterSet, provider)
-                .generateKeyPair();
+        final var aliceKeyPair = KeyPairGeneratorTestUtils.applyInstance(
+                parameterSet, provider, KeyPairGenerator::generateKeyPair);
         // ------------------------------------------------------------------------------------ when
         // Bob: creates the shared secret (K) and the ciphertext (c) with Alice's ek; sends c
-        final var kem = KEM.getInstance(ALGORITHM_ML_KEM, provider);
-        final var encapsulated = kem.newEncapsulator(aliceKeyPair.getPublic()).encapsulate();
+        final var encapsulated = KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM, provider,
+                kem -> kem.newEncapsulator(aliceKeyPair.getPublic()).encapsulate());
         final var bobSecret = encapsulated.key();
         // Alice: recovers K from c with her dk
-        final var aliceSecret = kem.newDecapsulator(aliceKeyPair.getPrivate())
-                .decapsulate(encapsulated.encapsulation());
+        final var aliceSecret = KEMTestUtils.applyInstance(
+                ALGORITHM_ML_KEM, provider,
+                kem -> kem.newDecapsulator(aliceKeyPair.getPrivate())
+                        .decapsulate(encapsulated.encapsulation()));
         // Both: derive an AES-256 key from K; the KDF comes from SunJCE in both cases
         final var info = "key establishment".getBytes(StandardCharsets.US_ASCII);
         final var kdf = KDF.getInstance("HKDF-SHA384", "SunJCE");
